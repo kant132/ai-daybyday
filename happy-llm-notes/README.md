@@ -1,0 +1,84 @@
+# Happy-LLM 第 1–2 章补充资料
+
+这里是 Happy-LLM 教程第一章、第二章的学习笔记，**独立存放**，不写入 `D:\code\happy-llm` 仓库，也不属于 `sec_audit` 的审计产物。
+
+## 文件
+
+| 文件 | 对应正文 | 内容 |
+| --- | --- | --- |
+| `第一章 公式慢讲：把数学补回来再推一遍.md` | 第一章（前置） | 最小数学工具箱（求和、对数、导数、点积、条件概率、熵），再把第一章每个公式逐个拆开推导，配数字例子、常见卡点、一页纸公式卡、15 道带答案练习 |
+| `第一章 补充资料：NLP 数学基础与文本表示.md` | 第一章 | 三种研究范式与历史、概率/信息论/线代/优化预备、N-gram/平滑/困惑度、TF-IDF/BM25/SVD、Word2Vec/负采样/PMI/GloVe/ELMo、BPE/WordPiece/Unigram/SentencePiece、HMM/MEMM/CRF、预处理管线、评价指标与 LLM benchmark |
+| `第二章 前置：RNN 与 LSTM 慢讲.md` | 第二章（前置） | 序列建模为什么需要 RNN、RNN 前向与 BPTT 完整推导、梯度消失/爆炸的范数证明与数字对比、LSTM 四个门与细胞状态梯度、GRU、双向/深层 RNN、Seq2Seq/teacher forcing/束搜索、Bahdanau 注意力动机、12 道带答案练习、13 条关键结论速查表 |
+| `第二章 补充资料：Transformer 数学推导与工程细节.md` | 第二章 | 注意力完整推导、缩放点积方差证明、softmax Jacobian、置换等变、多头等价性、因果/padding mask、正弦编码旋转证明、RoPE/ALiBi、FFN/GLU、LayerNorm 梯度、RMSNorm、Pre/Post-LN、残差梯度、参数量/FLOPs、训练/解码/KV cache、高效注意力、代码对照与 bug 清单 |
+
+## 阅读顺序
+
+```text
+第一章 公式慢讲（补数学 + 逐公式推导）
+        │  读完 §0–§5 有了工具
+        ▼
+第一章 补充资料（背景 + 模型谱系 + 工程细节）
+        │  读完 N-gram / 词向量 / HMM/CRF
+        ▼
+第二章前置：RNN 与 LSTM 慢讲（循环网络背景 + BPTT + 门控）
+        │  读完 RNN/LSTM/Seq2Seq
+        ▼
+第二章 补充资料（把向量、矩阵、softmax、链式法则用到注意力上）
+```
+
+- **数学生疏**：先读公式慢讲 §0–§5，再读 §6，最后才看另外几份。
+- **只想补背景**：直接读第一章补充资料 §1–§2。
+- **没学过 RNN/LSTM**：先读「第二章前置」§1–§8，再看第二章补充资料。
+- **要推 Transformer**：先确保看得懂点积、矩阵形状、softmax 和链式法则（慢讲版 §2–§3、§6.10），再读第二章补充资料 §2。
+
+## 怎么预览
+
+两种方式都支持公式：
+
+**1. Obsidian**（推荐，`D:\ai-daybyday` 本身是 vault）
+
+直接用 Obsidian 打开 `D:\ai-daybyday`，在左侧文件树里点开 `happy-llm-notes/` 即可。Obsidian 原生支持 KaTeX。
+
+**2. docsify**（本目录自带 `index.html`）
+
+```powershell
+npx -y docsify-cli serve "D:\ai-daybyday\happy-llm-notes" --port 3000
+```
+
+然后打开 <http://localhost:3000>。侧边栏由 `_sidebar.md` 提供。
+
+> 公式慢讲里保留了 `P(\text{猫}\mid\text{我 喜欢})` 这类短中文词。KaTeX 没有中文字形，浏览器会用系统字体回退显示；如果你的 docsify 把 KaTeX 设成 `strict: "error"`，需要改成 `false`。
+
+## 可选：并入 Happy-LLM 仓库
+
+如果以后想把它们放到原仓库章节旁边，手动复制即可（复制不会改内容）：
+
+```powershell
+$src = "D:\ai-daybyday\happy-llm-notes"
+$dst = "D:\code\happy-llm\docs"
+
+Copy-Item "$src\第一章 公式慢讲：把数学补回来再推一遍.md" "$dst\chapter1\" -Force
+Copy-Item "$src\第一章 补充资料：NLP 数学基础与文本表示.md" "$dst\chapter1\" -Force
+Copy-Item "$src\第二章 前置：RNN 与 LSTM 慢讲.md" "$dst\chapter2\" -Force
+Copy-Item "$src\第二章 补充资料：Transformer 数学推导与工程细节.md" "$dst\chapter2\" -Force
+```
+
+并在 `docs/_sidebar.md` 里加：
+
+```markdown
+  - [第一章 NLP 基础概念](./chapter1/第一章%20NLP基础概念.md)
+    - [第一章 公式慢讲](./chapter1/第一章%20公式慢讲：把数学补回来再推一遍.md)
+    - [第一章 补充资料](./chapter1/第一章%20补充资料：NLP%20数学基础与文本表示.md)
+  - [第二章 Transformer 架构](./chapter2/第二章%20Transformer架构.md)
+    - [第二章前置：RNN 与 LSTM](./chapter2/第二章%20前置：RNN%20与%20LSTM%20慢讲.md)
+    - [第二章 补充资料](./chapter2/第二章%20补充资料：Transformer%20数学推导与工程细节.md)
+```
+
+> 目前的默认选择是**不并入**：`D:\code\happy-llm` 保持和上游一致，上面这段只是备用方案。
+> 上一轮并入的改动已撤销，`git status` 为干净状态。
+
+## 说明
+
+- 这四份是**学习补充**，不是 Happy-LLM 官方正文；引用时请注明来源与日期。
+- 推导以标准 NLP/Transformer 教材与论文为准；若与原仓库后续版本冲突，以原仓库正文和代码为准。
+- 目录改名或拆分时，记得同步更新本 README、`_sidebar.md` 和慢讲版 §11 的互链。
