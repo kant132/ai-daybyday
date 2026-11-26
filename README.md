@@ -1,0 +1,36 @@
+# ai-daybyday
+
+Happy-LLM 教程第一、二章的学习笔记与数学补充资料。正文以中文写成，公式用 KaTeX，适合在 Obsidian、docsify 或 GitHub 上阅读。
+
+## 笔记入口
+
+- [笔记总览](happy-llm-notes/README.md)
+- [第一章 公式慢讲：把数学补回来再推一遍](<happy-llm-notes/第一章 公式慢讲：把数学补回来再推一遍.md>)
+- [第一章 补充资料：NLP 数学基础与文本表示](<happy-llm-notes/第一章 补充资料：NLP 数学基础与文本表示.md>)
+- [第二章 前置：RNN 与 LSTM 慢讲](<happy-llm-notes/第二章 前置：RNN 与 LSTM 慢讲.md>)
+- [第二章 补充资料：Transformer 数学推导与工程细节](<happy-llm-notes/第二章 补充资料：Transformer 数学推导与工程细节.md>)
+
+## 内容说明
+
+| 文档 | 对应章节 | 重点 |
+| --- | --- | --- |
+| 第一章 公式慢讲 | 第一章（前置） | 最小数学工具箱、逐公式推导、常见卡点、公式卡、练习 |
+| 第一章 补充资料 | 第一章 | NLP 背景、N-gram、TF-IDF/BM25、Word2Vec/GloVe、BPE、HMM/CRF、评价指标 |
+| 第二章 前置：RNN 与 LSTM 慢讲 | 第二章（前置） | RNN 前向、BPTT、梯度消失/爆炸、LSTM/GRU、Seq2Seq、注意力动机 |
+| 第二章 补充资料 | 第二章 | 注意力、位置编码、LayerNorm、残差、训练/解码、KV cache、代码对照 |
+
+## 本地预览
+
+Obsidian：直接用 Obsidian 打开仓库根目录即可，`.obsidian` 配置已保留。
+
+docsify：
+
+```powershell
+npx -y docsify-cli serve ".\happy-llm-notes" --port 3000
+```
+
+然后打开 <http://localhost:3000>。
+
+## 说明
+
+这些是学习补充材料，不是 Happy-LLM 官方正文。推导以标准 NLP/Transformer 教材与论文为准；若与原仓库后续版本冲突，以原仓库正文和代码为准。
