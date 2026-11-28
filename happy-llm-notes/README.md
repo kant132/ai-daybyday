@@ -9,6 +9,7 @@
 | `第一章 公式慢讲：把数学补回来再推一遍.md` | 第一章（前置） | 最小数学工具箱（求和、对数、导数、点积、条件概率、熵），再把第一章每个公式逐个拆开推导，配数字例子、常见卡点、一页纸公式卡、15 道带答案练习 |
 | `第一章 补充资料：NLP 数学基础与文本表示.md` | 第一章 | 三种研究范式与历史、概率/信息论/线代/优化预备、N-gram/平滑/困惑度、TF-IDF/BM25/SVD、Word2Vec/负采样/PMI/GloVe/ELMo、BPE/WordPiece/Unigram/SentencePiece、HMM/MEMM/CRF、预处理管线、评价指标与 LLM benchmark |
 | `第二章 前置：RNN 与 LSTM 慢讲.md` | 第二章（前置） | 序列建模为什么需要 RNN、RNN 前向与 BPTT 完整推导、梯度消失/爆炸的范数证明与数字对比、LSTM 四个门与细胞状态梯度、GRU、双向/深层 RNN、Seq2Seq/teacher forcing/束搜索、Bahdanau 注意力动机、12 道带答案练习、13 条关键结论速查表 |
+| `第二章 补充资料：自注意力机制慢讲.md` | 第二章 | 自注意力到底解决什么问题（词袋/RNN/CNN 三条旧路线的病）、五条硬需求、从加权平均到 softmax 的逐步推导、为什么点积/softmax/$\sqrt{d_k}$/QKV、符号总表与形状追踪、一个可手算的三词完整例子（含 softmax 逐行计算与置换实验）、多头、八大问题与解法、哲学边界（软检索、表示即上下文、学习拓扑、权重不是解释、凸包与 FFN）、10 条误解、速查表、8 道练习 |
 | `第二章 补充资料：Transformer 数学推导与工程细节.md` | 第二章 | 注意力完整推导、缩放点积方差证明、softmax Jacobian、置换等变、多头等价性、因果/padding mask、正弦编码旋转证明、RoPE/ALiBi、FFN/GLU、LayerNorm 梯度、RMSNorm、Pre/Post-LN、残差梯度、参数量/FLOPs、训练/解码/KV cache、高效注意力、代码对照与 bug 清单 |
 | `第二章 补充资料：encode 与 decode 深入理解.md` | 第二章 | 先分清四层 encode/decode（tokenizer / Encoder-Decoder / teacher forcing / prefill-decode）；tokenizer 的归一化、预切分、BPE/WordPiece/Unigram/SentencePiece/字节级 BPE 与 decode 可逆性；Encoder 双向表示、Decoder 三子层与 cross-attention、mask 对比、KV cache、三种架构、Happy-LLM 代码逐条 bug 与修正版、12 条误区、速查表、8 道练习 |
 
@@ -24,6 +25,9 @@
 第二章前置：RNN 与 LSTM 慢讲（循环网络背景 + BPTT + 门控）
         │  读完 RNN/LSTM/Seq2Seq
         ▼
+第二章 补充：自注意力机制慢讲（问题 → 需求 → 公式 → 手算 → 哲学）
+        │  手算过一遍，再去看严谨推导
+        ▼
 第二章 补充资料（把向量、矩阵、softmax、链式法则用到注意力上）
         │  理解完结构，最后拆概念
         ▼
@@ -33,6 +37,7 @@
 - **数学生疏**：先读公式慢讲 §0–§5，再读 §6，最后才看另外几份。
 - **只想补背景**：直接读第一章补充资料 §1–§2。
 - **没学过 RNN/LSTM**：先读「第二章前置」§1–§8，再看第二章补充资料。
+- **看不懂注意力公式**：先读「自注意力慢讲」§1–§3，跟着 §3 手算一遍，再回来看严谨推导。
 - **要推 Transformer**：先确保看得懂点积、矩阵形状、softmax 和链式法则（慢讲版 §2–§3、§6.10），再读第二章补充资料 §2。
 - **被 encode/decode 绕晕**：直接读「encode 与 decode」§0 那张总表，再按需跳到 §1–§2（tokenizer）或 §3–§5（Encoder-Decoder）。
 
@@ -65,6 +70,7 @@ $dst = "D:\code\happy-llm\docs"
 Copy-Item "$src\第一章 公式慢讲：把数学补回来再推一遍.md" "$dst\chapter1\" -Force
 Copy-Item "$src\第一章 补充资料：NLP 数学基础与文本表示.md" "$dst\chapter1\" -Force
 Copy-Item "$src\第二章 前置：RNN 与 LSTM 慢讲.md" "$dst\chapter2\" -Force
+Copy-Item "$src\第二章 补充资料：自注意力机制慢讲.md" "$dst\chapter2\" -Force
 Copy-Item "$src\第二章 补充资料：Transformer 数学推导与工程细节.md" "$dst\chapter2\" -Force
 Copy-Item "$src\第二章 补充资料：encode 与 decode 深入理解.md" "$dst\chapter2\" -Force
 ```
@@ -77,6 +83,7 @@ Copy-Item "$src\第二章 补充资料：encode 与 decode 深入理解.md" "$ds
     - [第一章 补充资料](./chapter1/第一章%20补充资料：NLP%20数学基础与文本表示.md)
   - [第二章 Transformer 架构](./chapter2/第二章%20Transformer架构.md)
     - [第二章前置：RNN 与 LSTM](./chapter2/第二章%20前置：RNN%20与%20LSTM%20慢讲.md)
+    - [第二章 补充：自注意力慢讲](./chapter2/第二章%20补充资料：自注意力机制慢讲.md)
     - [第二章 补充资料](./chapter2/第二章%20补充资料：Transformer%20数学推导与工程细节.md)
     - [第二章 补充：encode 与 decode](./chapter2/第二章%20补充资料：encode%20与%20decode%20深入理解.md)
 ```
@@ -86,6 +93,6 @@ Copy-Item "$src\第二章 补充资料：encode 与 decode 深入理解.md" "$ds
 
 ## 说明
 
-- 这五份是**学习补充**，不是 Happy-LLM 官方正文；引用时请注明来源与日期。
+- 这六份是**学习补充**，不是 Happy-LLM 官方正文；引用时请注明来源与日期。
 - 推导以标准 NLP/Transformer 教材与论文为准；若与原仓库后续版本冲突，以原仓库正文和代码为准。
 - 目录改名或拆分时，记得同步更新本 README、`_sidebar.md` 和慢讲版 §11 的互链。
