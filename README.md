@@ -1,6 +1,6 @@
 # ai-daybyday
 
-Happy-LLM 教程第一至四章的学习笔记与数学补充资料。正文以中文写成，公式用 KaTeX，适合在 Obsidian、docsify 或 GitHub 上阅读。
+Happy-LLM 教程第一至五章的学习笔记与数学补充资料。正文以中文写成，公式用 KaTeX，适合在 Obsidian、docsify 或 GitHub 上阅读。
 
 ## 笔记入口
 
@@ -13,6 +13,7 @@ Happy-LLM 教程第一至四章的学习笔记与数学补充资料。正文以�
 - [第二章 补充资料：encode 与 decode 深入理解](<happy-llm-notes/第二章 补充资料：encode 与 decode 深入理解.md>)
 - [第三章 补充资料：预训练范式的三条路线](<happy-llm-notes/第三章 补充资料：预训练范式的三条路线.md>)
 - [第四章 补充资料：LLM 的定义、能力与三阶段训练](<happy-llm-notes/第四章 补充资料：LLM 的定义、能力与三阶段训练.md>)
+- [第五章 补充资料：从零搭建 LLaMA2 与预训练 215M](<happy-llm-notes/第五章 补充资料：从零搭建 LLaMA2 与预训练 215M.md>)
 
 ## 内容说明
 
@@ -26,6 +27,7 @@ Happy-LLM 教程第一至四章的学习笔记与数学补充资料。正文以�
 | 第二章 补充资料：encode 与 decode | 第二章 | 四层 encode/decode 辨析、tokenizer 流水线与子词算法、Encoder-Decoder 结构与 mask、KV cache、代码 bug 与修正 |
 | 第三章 补充资料：预训练三条路线 | 第三章 | ELMo、BERT/MLM、GPT/CLM（链式法则、mask、解码、与 N-gram 同源）、Scaling Law 三问（6ND、Kaplan vs Chinchilla、inference-aware）、T5/span corruption、三条路线对照、演化与现状、正文勘误、练习；§1.6 从哲学看预训练为何有效（归纳/本体/语义/认识/压缩 + 现象学：视域、生活世界、解释学循环、身体） |
 | 第四章 补充资料：LLM 与三阶段训练 | 第四章 | LLM 定义与能力、涌现争议、三阶段训练全景；Pretrain 的显存账与 ZeRO、数据工程与稳定性；SFT 的模板与 loss mask、多轮构造；RLHF 的 RM/PPO、DPO 完整推导、对齐税；23 条勘误、14 条误解、10 道练习 |
+| 第五章 补充资料：从零搭建 LLaMA2 | 第五章 | 215M 参数账逐组件手算、FLOPs 与显存复核；RMSNorm/RoPE/SwiGLU/GQA 的推导与手算、一次前向形状表、温度与无 KV cache 的代价；BPE 合并手算、chat_template、两个 `False` 的含义；offset 索引与 X/Y 错位、按字符切块的缺陷、packing、SFT mask 与 EOS；warmup/梯度累积/autocast/MFU 七个坑；复现命令、loss→困惑度、14 条勘误、8 道练习 |
 
 ## 本地预览
 
