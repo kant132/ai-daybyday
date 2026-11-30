@@ -981,6 +981,8 @@ $$
 | Decoder-only | GPT、LLaMA、Qwen | causal self-attention | next-token | 生成、对话、推理 |
 | Encoder-Decoder | 原版 Transformer、T5、BART | Encoder 双向 + Decoder 因果 + cross-attention | seq2seq / denoising | 翻译、摘要、结构化转换 |
 
+> 这三种架构后来分别长成了 BERT、GPT、T5 三条预训练路线，各自的训练目标为什么必须不同，见《第三章 补充资料：预训练范式的三条路线》§2、§3–§5。
+
 ### 5.1 为什么 Decoder-only 成了主流
 
 1. **训练目标统一**：任何文本都能变成 next-token 任务，不需要标注对齐；
