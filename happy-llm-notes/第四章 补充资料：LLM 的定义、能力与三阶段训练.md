@@ -1187,13 +1187,51 @@ KL 惩罚的作用是**把策略拴在参考模型附近**：
 | Reward | 训练好的 RM | 否 | 整条回复一个标量 | 终止奖励 |
 | Critic | RM（InstructGPT）或 SFT + value head | 是 | 每个位置一个 $V(s_t)$ | 估优势 |
 
+**先破一个说法**：正文说“两个 LLM 和两个 RM”，这是按**出身**分的，不是按**职能**分的。按职能看，三种分法都对不上：
+
+| 分类轴 | 两组 |
+| --- | --- |
+| 输出什么 | Actor/Ref 输出**分布**；Reward/Critic 输出**标量** |
+| 是否更新 | Actor/Critic 更新；Ref/Reward 冻结 |
+| 干什么 | Actor 说、Ref 量偏差、Reward 判好坏、Critic 估未来 |
+
+所以：**Critic 虽然从 RM 初始化，但它不是 RM。** RM 给“这条回复多好”，Critic 给“这个前缀未来还能拿多少分”。把两者都叫 RM，是这段文字最容易让人卡住的地方。
+
+**一次 PPO 步的数据流**：
+
+```text
+prompt x
+  │
+  ├─ Actor θ：采样 y = (y_1, ..., y_T)
+  │
+  ├─ Ref φ：在同一条 y 上算 log π_ref(y_t | x, y_<t)
+  │
+  ├─ Reward ψ：给整条 y 一个标量 r
+  │
+  └─ Critic ω：给每个前缀一个 V(s_t)
+        │
+        ▼
+  r_t = -β·(log π_θ - log π_ref) + 1[t = T]·r
+        │
+        ▼
+  GAE → A_t
+        │
+   ┌────┴────┐
+   ▼         ▼
+ Actor loss  Critic loss
+ （PPO clip） （MSE 到 return）
+   │         │
+   ▼         ▼
+ 更新 θ     更新 ω
+```
+
 三个容易错的点：
 
 1. **Ref 不是“参考答案模型”。** 它是冻结的旧策略，只用来回答“新策略偏离原策略多远”。
 2. **必须深拷贝，不能共享权重。** 共享的话 Actor 一更新，Ref 跟着变，KL 永远是 0。
 3. **Critic 与 Reward 不是一回事。** RM 评“这条回复多好”，Critic 评“在这个前缀下，未来期望还能拿多少分”。
 
-尺寸可以不同：InstructGPT 是 175B actor + 6B RM/critic。Critic 不必和 Actor 同尺寸，它只估价值。
+尺寸可以不同：InstructGPT 是 175B actor + 6B RM/critic。Critic 不必和 Actor 同尺寸，它只估价值。Reward 与 Critic 通常共享同一个 backbone，但输出头不同：Reward 头输出整句一个标量，Critic 头对每个位置输出一个 $V$。
 
 #### 5.4.1 一次 PPO 步：只采样一次
 
@@ -1656,6 +1694,7 @@ $$
 | 20 | “Critic 输出累加奖励（从 i 到最后的累积奖励）” | Critic 输出**价值估计** $V(s_t)$（期望回报）；实际回报由奖励序列累加 / GAE 算出 | 概念混淆 |
 | 21 | “$A_t$ 是 Reward Model 的打分输出” | $A_t$ 是**优势**（GAE）；RM 分数只是终止奖励 $r_T$ | 公式含义错 |
 | 22 | “$\gamma$ 控制下一个时间（也就是样本）打分” | $\gamma$ 是**折扣因子**，作用在 token 级时间步上；“样本”与“时间步”不是一回事 | 概念混淆 |
+| 23 | “PPO 因为成熟、成本较低，最适合 RLHF” | 相对其他 RL 算法确实成熟，但 RLHF 里要 4 个模型 + 在线 rollout，成本**高于** SFT 与 DPO；2024 年后 GRPO/DPO 已分流大量场景 | 低估成本与可替代性 |
 
 > 这些不影响正文主线，但做笔记、写代码、答面试时按更准确的版本说更稳。
 
