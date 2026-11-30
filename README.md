@@ -23,7 +23,7 @@ Happy-LLM 教程第一至三章的学习笔记与数学补充资料。正文以�
 | 第二章 补充资料：自注意力慢讲 | 第二章 | 问题动机、五条需求、逐公式推导、三词手算例子、置换实验、多头、哲学边界、八大问题与解法 |
 | 第二章 补充资料 | 第二章 | 注意力、位置编码、LayerNorm、残差、训练/解码、KV cache、代码对照 |
 | 第二章 补充资料：encode 与 decode | 第二章 | 四层 encode/decode 辨析、tokenizer 流水线与子词算法、Encoder-Decoder 结构与 mask、KV cache、代码 bug 与修正 |
-| 第三章 补充资料：预训练三条路线 | 第三章 | ELMo、BERT/MLM、GPT/CLM（链式法则、mask、解码、与 N-gram 同源）、T5/span corruption、三条路线对照、演化与现状、正文勘误、练习；§1.6 从哲学看预训练为何有效（归纳/本体/语义/认识/压缩 + 现象学：视域、生活世界、解释学循环、身体） |
+| 第三章 补充资料：预训练三条路线 | 第三章 | ELMo、BERT/MLM、GPT/CLM（链式法则、mask、解码、与 N-gram 同源）、Scaling Law 三问（6ND、Kaplan vs Chinchilla、inference-aware）、T5/span corruption、三条路线对照、演化与现状、正文勘误、练习；§1.6 从哲学看预训练为何有效（归纳/本体/语义/认识/压缩 + 现象学：视域、生活世界、解释学循环、身体） |
 
 ## 本地预览
 
