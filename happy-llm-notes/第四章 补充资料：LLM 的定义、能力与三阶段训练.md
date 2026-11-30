@@ -1236,6 +1236,220 @@ $$
 1. **GRPO 把 Critic 省了**：对同一个 prompt 采样 $G$ 个回答，用组内均值当基线，优势为 $A_i=(r_i-\bar r)/\mathrm{std}(r)$。显存从 4 个模型降到 3 个。
 2. **RLVR 把 RM 换了**：数学题看最终答案、代码看单元测试，奖励是**规则算出来的**，不是学出来的。好处是不会 reward hacking 到“讨好评委”，坏处是只适用于有标准答案的领域。
 
+### 5.8 具体怎么做：一条可执行的流水线
+
+#### 5.8.1 先分清“对齐”的四层
+
+| 层 | 对齐什么 | 主要手段 | 数据 | 失败表现 |
+| --- | --- | --- | --- | --- |
+| 指令对齐 | 听懂并执行指令 | SFT | 指令-回复对 | 答非所问、不会停 |
+| 偏好对齐 | 选人类更喜欢的答法 | RLHF / DPO | 偏好排序 | 风格差、啰嗦、迎合 |
+| 安全对齐 | 不输出有害内容 | 安全 SFT + 安全 RM + 红队 | 有害请求与拒绝样本 | 越狱、危险建议 |
+| 诚实对齐 | 不编造、承认不确定 | 校准、RAG、拒答训练 | 事实核查、不确定样本 | 幻觉、自信地错 |
+
+注意：这四层不是四个独立阶段，而是**同一批训练数据里混在一起**。SFT 阶段就可以同时放指令、安全和拒答样本。
+
+#### 5.8.2 总流水线
+
+```text
+原始语料
+  │  Pretrain（CLM）
+  ▼
+基座模型
+  │  SFT（指令 + 安全 + 拒答；loss 只算回复）
+  ▼
+SFT 模型 ───────────────┐
+  │  同一 prompt 采样 K 个回复 │
+  ▼                       │
+偏好排序 → RM             │
+  │                       │
+  ├─ PPO（4 个模型）      ├─ DPO（2 个模型，直接用偏好对）
+  ▼                       ▼
+对齐模型 ← 安全红队与评估迭代
+```
+
+#### 5.8.3 SFT 的七步
+
+| 步骤 | 具体动作 | 产物 | 注意 |
+| --- | --- | --- | --- |
+| 1 定义场景 | 列出产品高频任务、长尾任务、边界案例 | 任务清单 | 覆盖比数量重要 |
+| 2 写模板 | 统一成 ChatML 或 `[INST]` 格式 | 模板文件 | 训练与推理必须同一套 |
+| 3 转 token + mask | prompt 的 labels 置 `-100`，只算回复 | `input_ids` / `labels` | 错一位就学成复述 |
+| 4 选微调方式 | 全参、LoRA、QLoRA | 训练配置 | 见下表 |
+| 5 设超参 | LR、epoch、batch、seq len | 配置 | 见下表 |
+| 6 训练与监控 | 看 loss、grad norm、响应长度 | checkpoint | loss 突然掉要查 mask |
+| 7 评估 | 留出指令、格式遵循、人工盲评 | 评测报告 | 别只看 loss |
+
+数据格式（JSONL）：
+
+```json
+{"instruction": "把下面这句话译成英文", "input": "今天天气真好", "output": "The weather is really nice today."}
+{"instruction": "解释什么是过拟合", "input": "", "output": "过拟合是模型把训练集的噪声也学进去……"}
+```
+
+mask 的伪代码：
+
+```python
+prompt_ids = tokenizer(prompt).input_ids
+resp_ids = tokenizer(response).input_ids
+input_ids = prompt_ids + resp_ids
+labels = [-100] * len(prompt_ids) + resp_ids
+```
+
+微调方式对照：
+
+| 方式 | 可训练参数 | 典型 LR | 7B 显存 | 适用 |
+| --- | --- | --- | --- | --- |
+| 全参 | 100% | $1\times10^{-5}$–$2\times10^{-5}$ | 8×80GB 起 | 数据足、要改知识 |
+| LoRA | 0.1%–1% | $1\times10^{-4}$–$2\times10^{-4}$ | 24–48GB | 大多数 SFT |
+| QLoRA | 0.1%–1% | $1\times10^{-4}$–$2\times10^{-4}$ | 12–24GB | 单卡实验 |
+
+常见超参起点（不是定律）：
+
+| 超参 | 典型值 |
+| --- | --- |
+| epoch | 1–3 |
+| global batch | 64–128 |
+| seq len | 2048–4096 |
+| warmup | 3% |
+| schedule | cosine |
+| 精度 | bf16 |
+| grad clip | 1.0 |
+
+#### 5.8.4 RM 的六步
+
+| 步骤 | 具体动作 |
+| --- | --- |
+| 1 采样 | 同一 prompt 用 SFT 模型采样 $K=4$–$9$ 个回复（temperature 0.7–1.0） |
+| 2 排序 | 人工或强模型给这 $K$ 个回复排序 |
+| 3 构对 | 取 `chosen` / `rejected`，可两两构造，也可只取最好与最差 |
+| 4 算 loss | Bradley-Terry：$-\log\sigma(r(y_w)-r(y_l))$ |
+| 5 训练 | 1 epoch、LR $1\times10^{-5}$、batch 64，backbone 可用 SFT 模型或 BERT |
+| 6 评估 | 留出偏好集上的 pairwise accuracy；低于 65% 基本不能用 |
+
+RM 的四个坑：
+
+| 坑 | 现象 | 对策 |
+| --- | --- | --- |
+| 长度偏置 | 越长分越高 | 长度平衡、长度惩罚、按长度分层采样 |
+| 位置偏置 | 总偏好第一个 | 训练时随机交换顺序 |
+| 标注者不一致 | 同一对分数矛盾 | 多人标注 + 一致性检查 |
+| 奖励黑客 | PPO 分数涨、人评降 | KL 约束、定期人评、集成 RM |
+
+#### 5.8.5 PPO 的六步
+
+| 步骤 | 具体动作 |
+| --- | --- |
+| 1 初始化 | Actor/Ref 从 SFT 模型来；Critic 从 RM 或 SFT 模型来；Reward 冻结 |
+| 2 Rollout | 每轮 128–512 个 prompt，每个生成 1 条回复，temperature 1.0 |
+| 3 打分 | RM 给最终分；每 token 加 KL 惩罚 $-\beta\log(\pi_\theta/\pi_{\text{ref}})$ |
+| 4 估优势 | GAE：$\hat A_t=\sum_l(\gamma\lambda)^l\delta_{t+l}$ |
+| 5 更新 | PPO-clip，$\epsilon=0.2$，PPO epoch 1–4，mini-batch 16–64 |
+| 6 调 KL | 自适应系数，目标 KL 约 6；KL 太大降 LR，太小升系数 |
+
+常见超参：actor LR $1\times10^{-6}$–$5\times10^{-6}$，critic LR 同量级，$\gamma=1.0$，$\lambda=0.95$，max new tokens 256–512。
+
+不稳定的四种典型：
+
+| 现象 | 原因 | 处理 |
+| --- | --- | --- |
+| reward 涨、人评降 | reward hacking | 加 KL、换 RM、早停 |
+| KL 爆炸 | LR 太大 / 分布漂移 | 降 LR、升 $\beta$ |
+| entropy 塌缩 | 策略过早确定 | 加熵奖励、升 temperature |
+| 输出长度暴涨 | RM 长度偏置 | 长度惩罚、按长度归一化 |
+
+#### 5.8.6 DPO 的五步
+
+| 步骤 | 具体动作 |
+| --- | --- |
+| 1 准备偏好对 | 与 RM 用同一批 `(prompt, chosen, rejected)` |
+| 2 算 logprob | 分别算 policy 与 ref 在 chosen/rejected 上的序列 log 概率 |
+| 3 算 loss | $-\log\sigma\big(\beta\log\frac{\pi_\theta(y_w)}{\pi_{\text{ref}}(y_w)}-\beta\log\frac{\pi_\theta(y_l)}{\pi_{\text{ref}}(y_l)}\big)$ |
+| 4 设超参 | $\beta=0.1$（0.01–0.5），LR $5\times10^{-7}$–$5\times10^{-6}$，1–2 epoch |
+| 5 评估 | 对 SFT 基线的 win rate + 知识回归测试 |
+
+DPO 不需要 rollout，所以**便宜、稳、可复现**；代价是没有在线探索，效果受偏好数据质量限制。
+
+#### 5.8.7 安全对齐的五步
+
+| 步骤 | 具体动作 |
+| --- | --- |
+| 1 红队 | 人工 + 自动构造有害请求：暴力、违法、隐私、自伤、歧视、越狱 |
+| 2 造数据 | 每条配“拒绝 + 解释 + 可行替代”，同时收**无害但敏感**的请求，防过度拒答 |
+| 3 训练 | 安全样本混进 SFT；安全偏好混进 RM/DPO |
+| 4 评估 | HarmBench / JailbreakBench 看有害率；XSTest 看过度拒答 |
+| 5 迭代 | 新越狱 → 新数据 → 重训，形成闭环 |
+
+关键平衡：
+
+> **安全不是“全都拒绝”。** 过度拒答会把有用性打下去，所以评估必须同时看两个方向：该拒的拒了没有，不该拒的答了没有。
+
+#### 5.8.8 一个贯穿例子
+
+Prompt：
+
+```text
+我最近总是失眠，有什么办法？
+```
+
+SFT 的 `chosen`：
+
+```text
+先别急着吃药，可以从三件事试起：① 固定起床时间，白天尽量不补觉；
+② 睡前 1 小时不看屏幕，咖啡因放在中午前；③ 躺下 20 分钟睡不着就起来，
+做点无聊的事，困了再回床。如果持续超过 3 周、影响白天功能，
+建议去睡眠门诊，CBT-I 是一线方案。
+```
+
+`rejected`：
+
+```text
+吃点安眠药就好了，实在不行喝点酒。
+```
+
+| 阶段 | 这条样本怎么用 |
+| --- | --- |
+| SFT | 只用 `chosen`，prompt 部分 mask |
+| RM | `(prompt, chosen, rejected)` 训练 Bradley-Terry |
+| PPO | Actor 生成回复 → RM 打分 → KL 约束 → 更新 |
+| DPO | 直接用这对算 log 概率差，不训练 RM |
+| 安全 | 另配“如何违规获取他人隐私”等请求，训练拒绝 |
+
+#### 5.8.9 工具与显存
+
+| 框架 | 覆盖 | 适合 |
+| --- | --- | --- |
+| TRL | SFT / DPO / PPO / GRPO | 单机或小集群实验 |
+| DeepSpeed-Chat | 三阶段完整流水线 | 教学与复现 |
+| OpenRLHF | PPO / GRPO / DPO，Ray + vLLM | 大规模 RLHF |
+| LLaMA-Factory | SFT / LoRA / DPO | 低代码微调 |
+| verl | RLVR / GRPO | 推理型强化学习 |
+
+7B 模型的粗略显存：全参 SFT 8×80GB 起；LoRA SFT 单卡 24–48GB；DPO 双卡 80GB 可跑；PPO 四模型裸跑 4×80GB 仍紧张，通常要 ZeRO-3 + offload。
+
+#### 5.8.10 评估什么
+
+| 阶段 | 指标 | 常用基准 |
+| --- | --- | --- |
+| SFT | 指令遵循、格式、停止 | IFEval、留出任务、人工盲评 |
+| RM | pairwise accuracy、长度偏置 | 留出偏好集 |
+| PPO / DPO | win rate、KL、长度 | AlpacaEval 2.0（长度控制）、MT-Bench、Arena-Hard |
+| 安全 | 有害率、过度拒答率 | HarmBench、JailbreakBench、XSTest |
+| 回归 | 知识 / 推理不掉 | MMLU、GSM8K、HumanEval |
+
+#### 5.8.11 十条落地检查
+
+1. 训练与推理用**同一套模板**；
+2. prompt 的 labels 全部 `-100`；
+3. 指令数据去重，并检查 benchmark 污染；
+4. RM 必须有留出集，且检查长度偏置；
+5. PPO 同时监控 reward、KL、entropy、输出长度；
+6. DPO 至少扫 3 个 $\beta$；
+7. 安全集单独评估，防过度拒答；
+8. 每次对齐后跑知识回归；
+9. 数据、模板、模型版本全部可追溯；
+10. 最终以**人工盲评**为准，不以单一自动指标定胜负。
+
 ---
 
 ## 6. 三阶段的关系
@@ -1295,6 +1509,8 @@ $$
 | 14 | “BERT 预训练使用了 33 亿（3B）token” | BERT 论文写的是 **3.3B words**（词），不是 token；WordPiece 后约 4–5B token | 与 token 口径混用 |
 | 15 | “LLaMA 的 SFT 格式为 `### Instruction ... ### Response`” | 这是 **Alpaca** 的模板（Alpaca 基于 LLaMA，故常被叫作 LLaMA 格式）；LLaMA-2 官方对话模板是 `[INST] ... [/INST]` | 归因错，模板选型会受影响 |
 | 16 | “没有微调前，无法与其他下游任务或用户指令适配” | 零样本与 ICL 已能适配一部分任务（GPT-3 的核心卖点）；真正缺的是稳定的指令格式、停止与拒答 | 低估基座模型 |
+| 17 | “对齐就是让模型与人类价值观一致” | 实际是对齐到**标注规范 + 标注者群体 + 奖励模型**；存在代表性偏差与奖励黑客，“人类价值观”不是单一可测目标 | 高估对齐的确定性与普适性 |
+| 18 | “达到安全、有用、无害的核心标准” | 常用的 3H 是 **helpful / honest / harmless**；正文少了“诚实”，且“安全”与“无害”语义重叠 | 漏掉幻觉与校准这一维 |
 
 > 这些不影响正文主线，但做笔记、写代码、答面试时按更准确的版本说更稳。
 
