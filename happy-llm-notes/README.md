@@ -1,6 +1,6 @@
-# Happy-LLM 第 1–3 章补充资料
+# Happy-LLM 第 1–4 章补充资料
 
-这里是 Happy-LLM 教程第一、二、三章的学习笔记，**独立存放**，不写入 `D:\code\happy-llm` 仓库，也不属于 `sec_audit` 的审计产物。
+这里是 Happy-LLM 教程第一至四章的学习笔记，**独立存放**，不写入 `D:\code\happy-llm` 仓库，也不属于 `sec_audit` 的审计产物。
 
 ## 文件
 
@@ -12,7 +12,8 @@
 | `第二章 补充资料：自注意力机制慢讲.md` | 第二章 | 自注意力到底解决什么问题（词袋/RNN/CNN 三条旧路线的病）、五条硬需求、从加权平均到 softmax 的逐步推导、为什么点积/softmax/$\sqrt{d_k}$/QKV、符号总表与形状追踪、一个可手算的三词完整例子（含 softmax 逐行计算与置换实验）、多头、八大问题与解法、哲学边界（软检索、表示即上下文、学习拓扑、权重不是解释、凸包与 FFN）、10 条误解、速查表、8 道练习 |
 | `第二章 补充资料：Transformer 数学推导与工程细节.md` | 第二章 | 注意力完整推导、缩放点积方差证明、softmax Jacobian、置换等变、多头等价性、因果/padding mask、正弦编码旋转证明、RoPE/ALiBi、FFN/GLU、LayerNorm 梯度、RMSNorm、Pre/Post-LN、残差梯度、参数量/FLOPs、训练/解码/KV cache、高效注意力、代码对照与 bug 清单 |
 | `第二章 补充资料：encode 与 decode 深入理解.md` | 第二章 | 先分清四层 encode/decode（tokenizer / Encoder-Decoder / teacher forcing / prefill-decode）；tokenizer 的归一化、预切分、BPE/WordPiece/Unigram/SentencePiece/字节级 BPE 与 decode 可逆性；Encoder 双向表示、Decoder 三子层与 cross-attention、mask 对比、KV cache、三种架构、Happy-LLM 代码逐条 bug 与修正版、12 条误区、速查表、8 道练习 |
-| `第三章 补充资料：预训练范式的三条路线.md` | 第三章 | ELMo 的双向 LM 与层加权、为什么它不是 Transformer；结构→可见性→目标的匹配判据；BERT 的继承/删减、堆叠与参数解剖、MLM 15% 与 80/10/10、NSP 为何被删、四种微调头、BERT 系变体；GPT 的 CLM（链式法则、与 N-gram 同源、teacher forcing、causal mask、解码策略、手算例子、CLM/MLM 对照）、三代模型与 Scaling Law 三问（$Cpprox6ND$ 推导与 GPT-3 验算、Kaplan 的 1.7 倍为何不是定律、Chinchilla 的 20 倍为何被误读、LLaMA 的 inference-aware over-training）、LLaMA 的工程替换；T5 的 text-to-text、span corruption（含完整例子）、为什么必须两边都有；三条路线总表、演化与现状、正文与论文的 6 处差异、12 条误解、速查表、8 道练习；**§1.6 预训练为什么有效：一个哲学视角**（第三人称五个说明：归纳/本体/语义/认识/压缩；第一人称现象学：意向性、视域、生活世界与沉淀、解释学循环与前见、上手与断链、身体、主体间性、四个"不"；概念-机制-边界总表、三个反方与"同构非同一"辩护、使用须知、三句话总结） |
+| `第三章 补充资料：预训练范式的三条路线.md` | 第三章 | ELMo 的双向 LM 与层加权、为什么它不是 Transformer；结构→可见性→目标的匹配判据；BERT 的继承/删减、堆叠与参数解剖、MLM 15% 与 80/10/10、NSP 为何被删、四种微调头、BERT 系变体；GPT 的 CLM（链式法则、与 N-gram 同源、teacher forcing、causal mask、解码策略、手算例子、CLM/MLM 对照）、三代模型与 Scaling Law 三问（$C\approx6ND$ 推导与 GPT-3 验算、Kaplan 的 1.7 倍为何不是定律、Chinchilla 的 20 倍为何被误读、LLaMA 的 inference-aware over-training）、LLaMA 的工程替换；T5 的 text-to-text、span corruption（含完整例子）、为什么必须两边都有；三条路线总表、演化与现状、正文与论文的 6 处差异、12 条误解、速查表、8 道练习；**§1.6 预训练为什么有效：一个哲学视角**（第三人称五个说明：归纳/本体/语义/认识/压缩；第一人称现象学：意向性、视域、生活世界与沉淀、解释学循环与前见、上手与断链、身体、主体间性、四个"不"；概念-机制-边界总表、三个反方与"同构非同一"辩护、使用须知、三句话总结） |
+| `第四章 补充资料：LLM 的定义、能力与三阶段训练.md` | 第四章 | LLM 的三种定义与七维 PLM 对照；涌现的定义、度量与“指标假象”争议；ICL/指令遵循/CoT 的机制与边界；多语言/长文本/多模态/幻觉四类特点；三阶段训练的目标函数、成本与顺序约束；**Pretrain** 的规模表、显存四本账、16 字节逐项推导、DP/TP/PP/3D、ZeRO-1/2/3 公式与 7B 实算、激活重计算、offload、通信量、数据配比与清洗、训练稳定性；**SFT** 的模板、loss mask 推导、指令数据来源（人工/Self-Instruct/合成/日志）、多轮对话三种构造与因果注意力证明、数据配比、灾难性遗忘；**RLHF** 的 Bradley-Terry 与 RM 损失、PPO 正确目标与正文公式勘误、四模型显存账、**DPO 完整推导（含 Z(x) 抵消）**、RLHF/DPO 对照、其他对齐方法（含 GRPO/RLVR）；对齐税与 PPO-ptx；15 条正文勘误、14 条误解、速查表、10 道练习 |
 
 ## 阅读顺序
 
@@ -36,6 +37,9 @@
         │  结构清楚了，进入预训练时代
         ▼
 第三章 补充资料：预训练范式的三条路线（ELMo → BERT / GPT / T5）
+        │  模型有了，进入“怎么训一个 LLM”
+        ▼
+第四章 补充资料：LLM 的定义、能力与三阶段训练（Pretrain → SFT → RLHF）
 ```
 
 - **数学生疏**：先读公式慢讲 §0–§5，再读 §6，最后才看另外几份。
@@ -46,6 +50,7 @@
 - **被 encode/decode 绕晕**：直接读「encode 与 decode」§0 那张总表，再按需跳到 §1–§2（tokenizer）或 §3–§5（Encoder-Decoder）。
 - **读第三章觉得跳**：先读「预训练三条路线」§2 的判据，再看 §3–§5 三个模型，最后读 §6 总表。
 - **想搞清 1.7 倍 / 20 倍 / 3.5T 这几个数字**：读「预训练三条路线」§4.5 的三问框架——先算 $6ND$，再看 Kaplan 与 Chinchilla 怎么分算力，最后看 LLaMA 为什么故意不按最优来。
+- **读第四章觉得跳**：先读「LLM 与三阶段训练」§2.1 那张“三阶段各给什么”的表，再按需进入 §3（分布式与数据）、§4（SFT 的 mask）、§5（RLHF 与 DPO）。
 - **想从哲学上想清楚"预训练为什么有效"**：先读「预训练三条路线」§1.6.1（归纳/本体/语义/认识/压缩五个说明），再读 §1.6.2（现象学：视域、生活世界、解释学循环），最后用 §1.6.3 的总表自查每个类比对应的失效条件。
 
 ## 怎么预览
@@ -81,6 +86,7 @@ Copy-Item "$src\第二章 补充资料：自注意力机制慢讲.md" "$dst\chap
 Copy-Item "$src\第二章 补充资料：Transformer 数学推导与工程细节.md" "$dst\chapter2\" -Force
 Copy-Item "$src\第二章 补充资料：encode 与 decode 深入理解.md" "$dst\chapter2\" -Force
 Copy-Item "$src\第三章 补充资料：预训练范式的三条路线.md" "$dst\chapter3\" -Force
+Copy-Item "$src\第四章 补充资料：LLM 的定义、能力与三阶段训练.md" "$dst\chapter4\" -Force
 ```
 
 并在 `docs/_sidebar.md` 里加：
@@ -96,6 +102,8 @@ Copy-Item "$src\第三章 补充资料：预训练范式的三条路线.md" "$ds
     - [第二章 补充：encode 与 decode](./chapter2/第二章%20补充资料：encode%20与%20decode%20深入理解.md)
   - [第三章 预训练语言模型](./chapter3/第三章%20预训练语言模型.md)
     - [第三章 补充：预训练三条路线](./chapter3/第三章%20补充资料：预训练范式的三条路线.md)
+  - [第四章 大语言模型](./chapter4/第四章%20大语言模型.md)
+    - [第四章 补充：LLM 与三阶段训练](./chapter4/第四章%20补充资料：LLM%20的定义、能力与三阶段训练.md)
 ```
 
 > 目前的默认选择是**不并入**：`D:\code\happy-llm` 保持和上游一致，上面这段只是备用方案。
@@ -103,6 +111,6 @@ Copy-Item "$src\第三章 补充资料：预训练范式的三条路线.md" "$ds
 
 ## 说明
 
-- 这七份是**学习补充**，不是 Happy-LLM 官方正文；引用时请注明来源与日期。
+- 这八份是**学习补充**，不是 Happy-LLM 官方正文；引用时请注明来源与日期。
 - 推导以标准 NLP/Transformer 教材与论文为准；若与原仓库后续版本冲突，以原仓库正文和代码为准。
 - 目录改名或拆分时，记得同步更新本 README、`_sidebar.md` 和慢讲版 §11 的互链。
