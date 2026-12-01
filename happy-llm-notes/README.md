@@ -1,6 +1,6 @@
-# Happy-LLM 第 1–5 章补充资料
+# Happy-LLM 第 1–6 章补充资料
 
-这里是 Happy-LLM 教程第一至五章的学习笔记，**独立存放**，不写入 `D:\code\happy-llm` 仓库，也不属于 `sec_audit` 的审计产物。
+这里是 Happy-LLM 教程第一至六章的学习笔记，**独立存放**，不写入 `D:\code\happy-llm` 仓库，也不属于 `sec_audit` 的审计产物。
 
 ## 文件
 
@@ -15,6 +15,7 @@
 | `第三章 补充资料：预训练范式的三条路线.md` | 第三章 | ELMo 的双向 LM 与层加权、为什么它不是 Transformer；结构→可见性→目标的匹配判据；BERT 的继承/删减、堆叠与参数解剖、MLM 15% 与 80/10/10、NSP 为何被删、四种微调头、BERT 系变体；GPT 的 CLM（链式法则、与 N-gram 同源、teacher forcing、causal mask、解码策略、手算例子、CLM/MLM 对照）、三代模型与 Scaling Law 三问（$C\approx6ND$ 推导与 GPT-3 验算、Kaplan 的 1.7 倍为何不是定律、Chinchilla 的 20 倍为何被误读、LLaMA 的 inference-aware over-training）、LLaMA 的工程替换；T5 的 text-to-text、span corruption（含完整例子）、为什么必须两边都有；三条路线总表、演化与现状、正文与论文的 6 处差异、12 条误解、速查表、8 道练习；**§1.6 预训练为什么有效：一个哲学视角**（第三人称五个说明：归纳/本体/语义/认识/压缩；第一人称现象学：意向性、视域、生活世界与沉淀、解释学循环与前见、上手与断链、身体、主体间性、四个"不"；概念-机制-边界总表、三个反方与"同构非同一"辩护、使用须知、三句话总结） |
 | `第四章 补充资料：LLM 的定义、能力与三阶段训练.md` | 第四章 | LLM 的三种定义与七维 PLM 对照；涌现的定义、度量与“指标假象”争议；ICL/指令遵循/CoT 的机制与边界；多语言/长文本/多模态/幻觉四类特点；三阶段训练的目标函数、成本与顺序约束；**Pretrain** 的 CLM 术语卡（三字母、手算例子、与 MLM/Seq2Seq 对照）、规模表、显存四本账、16 字节逐项推导、DP/TP/PP/3D、ZeRO-1/2/3 公式与 7B 实算、激活重计算、offload、通信量、数据配比与清洗、训练稳定性；**SFT** 的模板、loss mask 推导、指令数据来源（人工/Self-Instruct/合成/日志）、覆盖范围的八个维度与覆盖矩阵、多轮对话三种构造与因果注意力证明、数据配比、灾难性遗忘；**RLHF** 的 Bradley-Terry 与 RM 损失、PPO 正确目标与正文公式勘误、KL 散度的定义与手算、forward/reverse 方向、四模型分工与数据流、初始化与显存账、一次 PPO 步的手算、**DPO 完整推导（含 Z(x) 抵消）**、一条可执行的对齐流水线（SFT 七步 / RM 六步 / PPO 六步 / DPO 五步 / 安全五步、超参、框架、评估与十条检查）、RLHF/DPO 对照、其他对齐方法（含 GRPO/RLVR）；对齐税与 PPO-ptx；23 条正文勘误、14 条误解、速查表、10 道练习 |
 | `第五章 补充资料：从零搭建 LLaMA2 与预训练 215M.md` | 第五章 | 215M 参数量的逐组件手算（$3d^2+3dh+2d$ 与 82.59M/215M 两套配置的辨析）、FLOPs 与 $T^{*}=1.5d$ 判据、显存四本账复核；**结构**六处替换（RMSNorm 与 LN 手算对比、RoPE 的旋转推导与 32 组频率表、交错/前后半两种排布、GQA 的 KV cache 账与“省的是带宽不是算力”、SwiGLU 的 $8d/3$ 由来、残差缩放初始化、Pre/Post-Norm 梯度路径）；一次前向的完整形状表；生成的温度手算、无 KV cache 的 $O(T^2)$ 代价、左 padding 与 RoPE 位置错位；**Tokenizer** 的 BPE 六次合并手算、ByteLevel 为何永不 OOV、chat_template、两个 `False` 的真实含义、pad=eos 的坑；**数据**的 offset 索引、X/Y 错位、按字符切块的三个缺陷、packing、SFT marker 扫描与 EOS 必须算 loss；**训练**的 warmup=0、梯度累积归一化、autocast dtype bug、MFU 反推 5.9%；复现路线、loss→困惑度对照、14 条勘误、10 条误解、速查表、8 道带答案练习 |
+| `第六章 补充资料：Pretrain、SFT 与 LoRA 的训练工程学.md` | 第六章 | 先逐句判断“Pretrain 与 SFT 的核心差异”这句话，给出五个差异轴与“联合 vs 条件”的数学表述；**loss mask** 的三种视角、mask 前后 loss 手算（1.092 → 0.579）、有效学习率放大 $T/T_r$；把 Qwen chat template 拆到 token 级（20 token 对照表、`-3`/`-2` 魔数的长度恒等式、多轮/截断/padding）；正文 SFT 代码 18 条勘误（`IGNORE=pad_id`、padding 进 loss、只读 1 万条、`block_size` 失效、`CUDA_VISIBLE_DEVICES` 未 export、`torch_dtype` 死参数、`IterableWrapper` 关 shuffle、base/instruct 的 EOS 不一致、`AutoModel` 无 lm_head 等）；预训练 packing 的三种方案与 EOS 边界；Trainer 的训练循环、四种 collator、梯度累积归一化陷阱、梯度检查点账；**1.544B 参数逐项手算 + 全参/ZeRO-2/LoRA/QLoRA 显存账**；LoRA 的本征维度与本征秩辨析、$\alpha/r$、GQA 下的参数量偏差、论文 Table 5/6 的 q/v 与 r=1、正文 9 处不准确、QLoRA 三件套；SFT 步数/warmup 病态配置（200/237=84.4%）、padding 浪费 85.4%、复现清单、12 条误解、速查表、8 道带答案练习 |
 
 ## 阅读顺序
 
@@ -44,6 +45,9 @@
         │  知道怎么训了，自己写一遍
         ▼
 第五章 补充资料：从零搭建 LLaMA2 与预训练 215M（结构 → tokenizer → 数据 → 训练）
+        │  手写一遍，知道每个 shape 了
+        ▼
+第六章 补充资料：Pretrain、SFT 与 LoRA 的训练工程学（框架 → mask → 显存 → PEFT）
 ```
 
 - **数学生疏**：先读公式慢讲 §0–§5，再读 §6，最后才看另外几份。
@@ -55,6 +59,7 @@
 - **读第三章觉得跳**：先读「预训练三条路线」§2 的判据，再看 §3–§5 三个模型，最后读 §6 总表。
 - **想搞清 1.7 倍 / 20 倍 / 3.5T 这几个数字**：读「预训练三条路线」§4.5 的三问框架——先算 $6ND$，再看 Kaplan 与 Chinchilla 怎么分算力，最后看 LLaMA 为什么故意不按最优来。
 - **读第四章觉得跳**：先读「LLM 与三阶段训练」§2.1 那张“三阶段各给什么”的表，再按需进入 §3（分布式与数据）、§4（SFT 的 mask）、§5（RLHF 与 DPO）。
+- **读第六章觉得跳**：先读「训练工程学」§1.2 的“联合 vs 条件”两行公式，再看 §3.4 的 20 token 对照表，最后看 §7 的显存账；如果只想改代码，直接跳到 §4 的 E1–E9。
 - **想动手复现一个小模型**：先读「从零搭建 LLaMA2」§1 把 215M 的账算对，再按 §2 逐模块对代码，最后看 §7 的七个坑和 §8 的四条命令。
 - **想从哲学上想清楚"预训练为什么有效"**：先读「预训练三条路线」§1.6.1（归纳/本体/语义/认识/压缩五个说明），再读 §1.6.2（现象学：视域、生活世界、解释学循环），最后用 §1.6.3 的总表自查每个类比对应的失效条件。
 
@@ -93,6 +98,7 @@ Copy-Item "$src\第二章 补充资料：encode 与 decode 深入理解.md" "$ds
 Copy-Item "$src\第三章 补充资料：预训练范式的三条路线.md" "$dst\chapter3\" -Force
 Copy-Item "$src\第四章 补充资料：LLM 的定义、能力与三阶段训练.md" "$dst\chapter4\" -Force
 Copy-Item "$src\第五章 补充资料：从零搭建 LLaMA2 与预训练 215M.md" "$dst\chapter5\" -Force
+Copy-Item "$src\第六章 补充资料：Pretrain、SFT 与 LoRA 的训练工程学.md" "$dst\chapter6\" -Force
 ```
 
 并在 `docs/_sidebar.md` 里加：
@@ -112,6 +118,8 @@ Copy-Item "$src\第五章 补充资料：从零搭建 LLaMA2 与预训练 215M.m
     - [第四章 补充：LLM 与三阶段训练](./chapter4/第四章%20补充资料：LLM%20的定义、能力与三阶段训练.md)
   - [第五章 动手搭建大模型](./chapter5/第五章%20动手搭建大模型.md)
     - [第五章 补充：从零搭建 LLaMA2](./chapter5/第五章%20补充资料：从零搭建%20LLaMA2%20与预训练%20215M.md)
+  - [第六章 大模型训练流程实践](./chapter6/第六章%20大模型训练流程实践.md)
+    - [第六章 补充：Pretrain、SFT 与 LoRA](./chapter6/第六章%20补充资料：Pretrain、SFT%20与%20LoRA%20的训练工程学.md)
 ```
 
 > 目前的默认选择是**不并入**：`D:\code\happy-llm` 保持和上游一致，上面这段只是备用方案。
@@ -119,6 +127,6 @@ Copy-Item "$src\第五章 补充资料：从零搭建 LLaMA2 与预训练 215M.m
 
 ## 说明
 
-- 这九份是**学习补充**，不是 Happy-LLM 官方正文；引用时请注明来源与日期。
+- 这十份是**学习补充**，不是 Happy-LLM 官方正文；引用时请注明来源与日期。
 - 推导以标准 NLP/Transformer 教材与论文为准；若与原仓库后续版本冲突，以原仓库正文和代码为准。
 - 目录改名或拆分时，记得同步更新本 README、`_sidebar.md` 和慢讲版 §11 的互链。
