@@ -1,6 +1,6 @@
 # ai-daybyday
 
-Happy-LLM 教程第一至六章的学习笔记与数学补充资料。正文以中文写成，公式用 KaTeX，适合在 Obsidian、docsify 或 GitHub 上阅读。
+Happy-LLM 教程第一至六章和第八章的学习笔记与数学补充资料。正文以中文写成，公式用 KaTeX，适合在 Obsidian、docsify 或 GitHub 上阅读。
 
 ## 笔记入口
 
@@ -15,6 +15,7 @@ Happy-LLM 教程第一至六章的学习笔记与数学补充资料。正文以�
 - [第四章 补充资料：LLM 的定义、能力与三阶段训练](<happy-llm-notes/第四章 补充资料：LLM 的定义、能力与三阶段训练.md>)
 - [第五章 补充资料：从零搭建 LLaMA2 与预训练 215M](<happy-llm-notes/第五章 补充资料：从零搭建 LLaMA2 与预训练 215M.md>)
 - [第六章 补充资料：Pretrain、SFT 与 LoRA 的训练工程学](<happy-llm-notes/第六章 补充资料：Pretrain、SFT 与 LoRA 的训练工程学.md>)
+- [第八章 补充资料：GRPO、OPD 与 Agentic RL 的训练工程学](<happy-llm-notes/第八章 补充资料：GRPO、OPD 与 Agentic RL 的训练工程学.md>)
 
 ## 内容说明
 
@@ -30,6 +31,7 @@ Happy-LLM 教程第一至六章的学习笔记与数学补充资料。正文以�
 | 第四章 补充资料：LLM 与三阶段训练 | 第四章 | LLM 定义与能力、涌现争议、三阶段训练全景；Pretrain 的显存账与 ZeRO、数据工程与稳定性；SFT 的模板与 loss mask、多轮构造；RLHF 的 RM/PPO、DPO 完整推导、对齐税；23 条勘误、14 条误解、10 道练习 |
 | 第五章 补充资料：从零搭建 LLaMA2 | 第五章 | 215M 参数账逐组件手算、FLOPs 与显存复核；RMSNorm/RoPE/SwiGLU/GQA 的推导与手算、一次前向形状表、温度与无 KV cache 的代价；BPE 合并手算、chat_template、两个 `False` 的含义；offset 索引与 X/Y 错位、按字符切块的缺陷、packing、SFT mask 与 EOS；warmup/梯度累积/autocast/MFU 七个坑；复现命令、loss→困惑度、14 条勘误、8 道练习 |
 | 第六章 补充资料：Pretrain、SFT 与 LoRA | 第六章 | “核心差异”逐句判断与五个差异轴；联合 vs 条件的数学；loss mask 三视角、mask 前后 loss 手算、有效学习率放大；20 token 的 SFT 对照表与魔数长度恒等式；正文代码 18 条勘误（pad_id 当 ignore、padding 进 loss、只读 1 万条、`CUDA_VISIBLE_DEVICES` 未 export、base/instruct EOS 不一致等）；packing 三方案；Trainer/collator/梯度累积/检查点；1.544B 参数与 ZeRO-2/LoRA/QLoRA 显存账；LoRA 本征维度的仿射子空间形式、本征维度与本征秩辨析、秩的三视角与 SVD 截断、秩-1=一个线性神经元、单样本梯度秩-1、合并后仍满秩、参数化 vs 正则化、$\alpha/r$、GQA 参数量偏差、论文 q/v 与 r=1、QLoRA 三件套；SFT 237 步与 warmup 84.4%、padding 浪费 85.4%；12 条误解、速查表、8 道练习 |
+| 第八章 补充资料：GRPO、OPD 与 Agentic RL | 第八章 | 四小节还原成一条数据流（rollout → 反馈 → token 级 advantage → 概率比更新 → 刷新采样器）；GRPO 的组内均值/std 两种 advantage、二值闭式与退化组概率、$(1-1/G)$ 尺度、长度偏置与 Dr. GRPO；OPD 的 forward/reverse KL 手算、mode-seeking、逐 token $A_t=-\beta d_t$ 推导与 2-token 梯度手算、Teacher 对齐五查；Search-R1 多轮状态机、预算冲突、observation mask 9-token 表、token 连续性、EOS overlap、micro-batch 加权条件；ReTool cold start、interpreter feedback mask、DAPO clip-higher、沙箱边界；4B LoRA/全参显存、KV cache 账、四个模块 token 预算；20 条勘误、15 条误解、速查表、10 道练习 |
 
 ## 本地预览
 

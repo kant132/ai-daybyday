@@ -9,3 +9,4 @@
 - [第四章 补充：LLM 与三阶段训练](./第四章%20补充资料：LLM%20的定义、能力与三阶段训练.md)
 - [第五章 补充：从零搭建 LLaMA2](./第五章%20补充资料：从零搭建%20LLaMA2%20与预训练%20215M.md)
 - [第六章 补充：Pretrain、SFT 与 LoRA](./第六章%20补充资料：Pretrain、SFT%20与%20LoRA%20的训练工程学.md)
+- [第八章 补充：GRPO、OPD 与 Agentic RL](./第八章%20补充资料：GRPO、OPD%20与%20Agentic%20RL%20的训练工程学.md)
