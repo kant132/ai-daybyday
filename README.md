@@ -24,7 +24,7 @@ Happy-LLM 教程第一至八章的学习笔记、数学补充资料，以及一�
 - [第八章 补充资料：GRPO、OPD 与 Agentic RL 的训练工程学](<happy-llm-notes/第八章 补充资料：GRPO、OPD 与 Agentic RL 的训练工程学.md>)
 - [PyTorch 代码学习：从张量到能改训练脚本（Agent 工程师版）](<happy-llm-notes/PyTorch 代码学习：从张量到能改训练脚本（Agent 工程师版）.md>)
 - [pytorch-lab：三个能跑的小实验](happy-llm-notes/pytorch-lab/README.md)
-- [Base LLM 补充：课程地图与七份工程笔记](happy-llm-notes/base-llm/README.md)
+- [Base LLM 补充：课程地图与 16 份逐章工程笔记](happy-llm-notes/base-llm/README.md)
 
 ## 内容说明
 
@@ -45,14 +45,23 @@ Happy-LLM 教程第一至八章的学习笔记、数学补充资料，以及一�
 | 第 1–8 章串行学习路线 | 全书（总纲） | 三个原则、全局依赖图、两条阅读顺序、八章“带走三件事 + 必须读 + 可跳过 + 工程动作 + 自测”、八周计划、10 小时冲刺、数学/工程补丁清单、跨章 20 题、七条路线错误 |
 | PyTorch 代码学习 | 工具（跨章） | 先回答“做 Agent 要不要学 PyTorch”（四层能力模型 + 投入产出表）；Windows 三种安装与八个坑；张量 shape/dtype/device、broadcasting、gather 取 logprob；autograd 计算图与链式法则；`nn.Module` 与参数量；Dataset/padding/`-100`/collate；20 行训练循环、过拟合单 batch、loss 诊断、warmup、AMP、checkpoint；显存四本账与 OOM 排查；手写 attention 对拍；五个断言 + 报错速查；与 Agent 的七个连接点；20 小时计划、10 道练习 |
 | pytorch-lab | 工具（配套实验） | 三个免联网、免 GPU 的 notebook（张量与 autograd、字符级 LM 训练循环、手写 attention 对拍）+ 环境自检脚本 + 安装排错说明 |
-| Base LLM 课程地图 | 全课程 | 两套教程定位对照、20 章选读表、三条学习路径、七份补充分工、Base LLM 自身 8 条勘误（死链、章号跳号、代码与正文不一致） |
-| Base LLM 补充 01 | ch7、ch8 | 文本分类三条基线（词袋/BiLSTM/BERT）取舍、mask 池化、RNN pack、BIO/BMES、嵌套实体覆盖、实体级 P/R/F1 手算、上线检查表 |
-| Base LLM 补充 02 | ch11、ch12 | 全量 16 字节账、LoRA 低秩参数量手算、$\alpha/r$ 与零初始化、target_modules 后缀匹配陷阱、AdaLoRA、NF4/双量化、DPO 完整推导与手算、LLaMA-Factory 配置与六个坑 |
-| Base LLM 补充 03 | ch13 | 量化省带宽不省算力、INT4 有效字节、GPTQ/AWQ/BNB/FP8 选型、16 字节账与 ZeRO 三阶段、offload 与激活瓶颈、`ds_config.json`、FSDP2 |
-| Base LLM 补充 04 | ch14、ch15 | `async def` 阻塞、`HTTPException` 被吞、`lifespan`、并发与 worker 显存账、SSE、镜像层缓存与 `.dockerignore`、uv 源策略、systemd、构建部署分离与回滚 |
-| Base LLM 补充 05 | ch16 | 指令与数据同通道、OWASP 2025 十项落地、信任边界与权限矩阵、路径规范化、token 预算、RAG 租户隔离、ASR/FPR 与三倍法则、红队集 |
-| Base LLM 补充 06 | ch19、ch20 | 三种融合路线、patch 数与 $O(N^2)$ 代价、InfoNCE 推导、温度手算、Q-Former 32 token、LLaVA 576 token 与 KV cache、Chameleon/Omni 的 token 预算 |
-| Base LLM 补充 07 | ch6、ch5 | 稀疏激活省 FLOPs 不省显存、容量因子与 aux loss 手算、z-loss、DeepSeekMoE、解码四件套手算、KV cache 1 GiB 账、CoT/ToT 成本、HF 四件套与 chat template |
+| Base LLM 课程地图 | 全课程 | 两套教程定位对照、16 章选读表、三条学习路径、逐章笔记索引、Base LLM 自身 8 条全局勘误（死链、章号跳号、代码与正文不一致） |
+| Base LLM 01 | ch1 | NLP 四层次与四时代、任务地图、uv/conda 对比、六个环境坑 |
+| Base LLM 02 | ch2 | 四级文本表示、分词与子词、TF-IDF 与 CBOW/Skip-gram 手算、负采样、Gensim 参数 |
+| Base LLM 03 | ch3 | RNN 参数量、BPTT 连乘、梯度消失数值表、LSTM 加法路径、GRU、pack |
+| Base LLM 04 | ch4 | Seq2Seq 信息瓶颈、$\sqrt{d_k}$ 方差、多头、三种 mask、全 pad NaN、KV cache 账 |
+| Base LLM 05 | ch5 | BERT/GPT/T5 判据、MLM 80/10/10、span corruption、HF 四件套、2026 加载参数 |
+| Base LLM 06 | ch6 | LLaMA2 参数账、MoE 容量与 aux loss 手算、解码四件套、CoT/ToT 成本 |
+| Base LLM 07 | ch7 | 词袋/BiLSTM/BERT 三条基线取舍、mask 池化、RNN pack、长文本切块、指标口径 |
+| Base LLM 08 | ch8 | BIO/BMES、嵌套实体 14%、BiGRU 与 CRF、加权 CE、实体级 P/R/F1 手算 |
+| Base LLM 09 | ch11 | 全量 16 字节账、LoRA 参数量、$\alpha/r$、target_modules 陷阱、AdaLoRA、NF4/双量化 |
+| Base LLM 10 | ch12 | RLHF 四模型、DPO 完整推导与手算、likelihood displacement、LLaMA-Factory 可复现 yaml |
+| Base LLM 11 | ch13 | 量化省带宽、INT4 有效字节、GPTQ/AWQ/NF4/FP8、ZeRO 三阶段、offload 与激活、FSDP2 |
+| Base LLM 12 | ch14 | `async def` 阻塞、`HTTPException` 被吞、`lifespan`、并发与 worker 账、SSE、镜像层缓存、systemd |
+| Base LLM 13 | ch15 | Git 最小流程、Jenkins 流水线、凭据与主机校验、回滚、构建与运行分离 |
+| Base LLM 14 | ch16 | 指令与数据同通道、OWASP 十项、权限矩阵、路径校验、token 预算、ASR/FPR 与三倍法则 |
+| Base LLM 15 | ch19 | patch 数与平方代价、InfoNCE 推导、温度手算、大 batch、零样本模板 |
+| Base LLM 16 | ch20 | Q-Former 32 token、LLaVA 576 token 与 KV cache、Chameleon/Omni、门控陷阱 |
 
 ## 本地预览
 
