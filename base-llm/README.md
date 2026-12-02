@@ -34,22 +34,22 @@
 
 | 本目录 | base-llm | 主题 | 对应 Happy-LLM | 重复度 | 建议 |
 | --- | --- | --- | --- | --- | --- |
-| [01 NLP 概述与环境准备](./01%20NLP%20概述与环境准备.md) | ch1 | NLP 四层次、发展史、任务地图、环境 | 第一章补充 §1 | 高 | 30 分钟建地图 |
-| [02 文本表示与词向量](./02%20文本表示与词向量.md) | ch2 | 分词、one-hot、TF-IDF、Word2Vec、Gensim | 第一章补充 §3–§4 | 高 | 跳推导，跑一次 Gensim |
-| [03 循环神经网络](./03%20循环神经网络.md) | ch3 | RNN、BPTT、LSTM/GRU、BiRNN | 第二章前置 | 高 | 会了就跳，重点看 pack |
-| [04 注意力机制与 Transformer](./04%20注意力机制与%20Transformer.md) | ch4 | Seq2Seq、注意力、多头、mask、KV cache | 第二章三份 | 高 | 建立形状感即可 |
-| [05 预训练模型与 Hugging Face](./05%20预训练模型与%20Hugging%20Face.md) | ch5 | BERT/GPT/T5、HF 四件套、Trainer | 第三章补充 | 中高 | 前三节跳；HF 生态要读 |
-| [06 大模型架构：LLaMA2、MoE、解码与 ICL](./06%20大模型架构：LLaMA2、MoE、解码与%20ICL.md) | ch6 | 手搓 LLaMA2、MoE、解码、ICL | 第五章补充 | 中 | 手搓跳；MoE/解码/ICL 读 |
-| [07 文本分类：词袋、LSTM 与 BERT](./07%20文本分类：词袋、LSTM%20与%20BERT.md) | ch7 | 三条基线、mask 池化、长文本切块 | 无 | 低 | 必读，重点在工程细节 |
-| [08 命名实体识别：标注、模型与评估](./08%20命名实体识别：标注、模型与评估.md) | ch8 | BMES、嵌套实体、BiGRU、实体级 F1 | 无 | 低 | 必读，重点在标签与评估 |
-| [09 参数高效微调：PEFT 与 LoRA](./09%20参数高效微调：PEFT%20与%20LoRA.md) | ch11 | Adapter/Prefix/P-Tuning、LoRA、AdaLoRA、QLoRA | 第六章补充 §8 | 中 | 读，重点 target_modules |
-| [10 对齐：RLHF、DPO 与 LLaMA-Factory](./10%20对齐：RLHF、DPO%20与%20LLaMA-Factory.md) | ch12 | RLHF 三阶段、DPO、LLaMA-Factory | 第四章补充 §5 | 中 | 推导回 Happy-LLM，配置看这篇 |
-| [11 量化与 DeepSpeed：显存账与工程取舍](./11%20量化与%20DeepSpeed：显存账与工程取舍.md) | ch13 | GPTQ/AWQ/NF4/FP8、ZeRO、offload | 第六章补充 §7 | 中低 | 必读，两本账 |
-| [12 模型部署：FastAPI、云服务器与 Docker](./12%20模型部署：FastAPI、云服务器与%20Docker.md) | ch14 | FastAPI、并发、systemd、Docker | 无 | 低 | 必读，服务化 |
-| [13 CI-CD：Git 与 Jenkins](./13%20CI-CD：Git%20与%20Jenkins.md) | ch15 | Git、Jenkins、凭据、回滚 | 无 | 低 | 读，重点构建/运行分离 |
-| [14 大模型安全：威胁建模与护栏](./14%20大模型安全：威胁建模与护栏.md) | ch16 | OWASP、注入、权限、预算、红队 | 第七章补充 §3 | 低 | 必读，Agent 方向 ROI 最高 |
-| [15 多模态基础：ViT 与 CLIP](./15%20多模态基础：ViT%20与%20CLIP.md) | ch19 | 多模态定义、ViT、InfoNCE、零样本 | 无 | 低 | 读，建立 token 预算感 |
-| [16 多模态生成：BLIP-2、LLaVA 与 Omni](./16%20多模态生成：BLIP-2、LLaVA%20与%20Omni.md) | ch20 | Q-Former、投影层、Chameleon、Omni | 无 | 低 | 读，注意正文与代码不一致 |
+| [01 NLP 概述与环境准备](01%20NLP%20概述与环境准备.md) | ch1 | NLP 四层次、发展史、任务地图、环境 | 第一章补充 §1 | 高 | 30 分钟建地图 |
+| [02 文本表示与词向量](02%20文本表示与词向量.md) | ch2 | 分词、one-hot、TF-IDF、Word2Vec、Gensim | 第一章补充 §3–§4 | 高 | 跳推导，跑一次 Gensim |
+| [03 循环神经网络](03%20循环神经网络.md) | ch3 | RNN、BPTT、LSTM/GRU、BiRNN | 第二章前置 | 高 | 会了就跳，重点看 pack |
+| [04 注意力机制与 Transformer](04%20注意力机制与%20Transformer.md) | ch4 | Seq2Seq、注意力、多头、mask、KV cache | 第二章三份 | 高 | 建立形状感即可 |
+| [05 预训练模型与 Hugging Face](05%20预训练模型与%20Hugging%20Face.md) | ch5 | BERT/GPT/T5、HF 四件套、Trainer | 第三章补充 | 中高 | 前三节跳；HF 生态要读 |
+| [06 大模型架构：LLaMA2、MoE、解码与 ICL](06%20大模型架构：LLaMA2、MoE、解码与%20ICL.md) | ch6 | 手搓 LLaMA2、MoE、解码、ICL | 第五章补充 | 中 | 手搓跳；MoE/解码/ICL 读 |
+| [07 文本分类：词袋、LSTM 与 BERT](07%20文本分类：词袋、LSTM%20与%20BERT.md) | ch7 | 三条基线、mask 池化、长文本切块 | 无 | 低 | 必读，重点在工程细节 |
+| [08 命名实体识别：标注、模型与评估](08%20命名实体识别：标注、模型与评估.md) | ch8 | BMES、嵌套实体、BiGRU、实体级 F1 | 无 | 低 | 必读，重点在标签与评估 |
+| [09 参数高效微调：PEFT 与 LoRA](09%20参数高效微调：PEFT%20与%20LoRA.md) | ch11 | Adapter/Prefix/P-Tuning、LoRA、AdaLoRA、QLoRA | 第六章补充 §8 | 中 | 读，重点 target_modules |
+| [10 对齐：RLHF、DPO 与 LLaMA-Factory](10%20对齐：RLHF、DPO%20与%20LLaMA-Factory.md) | ch12 | RLHF 三阶段、DPO、LLaMA-Factory | 第四章补充 §5 | 中 | 推导回 Happy-LLM，配置看这篇 |
+| [11 量化与 DeepSpeed：显存账与工程取舍](11%20量化与%20DeepSpeed：显存账与工程取舍.md) | ch13 | GPTQ/AWQ/NF4/FP8、ZeRO、offload | 第六章补充 §7 | 中低 | 必读，两本账 |
+| [12 模型部署：FastAPI、云服务器与 Docker](12%20模型部署：FastAPI、云服务器与%20Docker.md) | ch14 | FastAPI、并发、systemd、Docker | 无 | 低 | 必读，服务化 |
+| [13 CI-CD：Git 与 Jenkins](13%20CI-CD：Git%20与%20Jenkins.md) | ch15 | Git、Jenkins、凭据、回滚 | 无 | 低 | 读，重点构建/运行分离 |
+| [14 大模型安全：威胁建模与护栏](14%20大模型安全：威胁建模与护栏.md) | ch16 | OWASP、注入、权限、预算、红队 | 第七章补充 §3 | 低 | 必读，Agent 方向 ROI 最高 |
+| [15 多模态基础：ViT 与 CLIP](15%20多模态基础：ViT%20与%20CLIP.md) | ch19 | 多模态定义、ViT、InfoNCE、零样本 | 无 | 低 | 读，建立 token 预算感 |
+| [16 多模态生成：BLIP-2、LLaVA 与 Omni](16%20多模态生成：BLIP-2、LLaVA%20与%20Omni.md) | ch20 | Q-Former、投影层、Chameleon、Omni | 无 | 低 | 读，注意正文与代码不一致 |
 
 **一句话选读**：
 

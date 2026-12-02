@@ -1,6 +1,6 @@
 # ai-daybyday
 
-Happy-LLM 教程第一至八章的学习笔记、数学补充资料，以及一份面向 Agent 工程师的 PyTorch 最小实践。正文以中文写成，公式用 KaTeX，适合在 Obsidian、docsify 或 GitHub 上阅读。
+Happy-LLM 教程第一至八章的学习笔记、数学补充资料，以及面向 Agent 工程师的 PyTorch 最小实践、Base LLM 与 Hello-Agents 两套教程的逐章工程笔记。正文以中文写成，公式用 KaTeX，适合在 Obsidian、docsify 或 GitHub 上阅读。
 
 > 工作多年、时间碎片化？先读 [第 1–8 章串行学习路线](happy-llm-notes/第%201–8%20章串行学习路线：给工作多年的本科生.md)，它给出依赖顺序、取舍和八周计划。
 >
@@ -24,7 +24,9 @@ Happy-LLM 教程第一至八章的学习笔记、数学补充资料，以及一�
 - [第八章 补充资料：GRPO、OPD 与 Agentic RL 的训练工程学](<happy-llm-notes/第八章 补充资料：GRPO、OPD 与 Agentic RL 的训练工程学.md>)
 - [PyTorch 代码学习：从张量到能改训练脚本（Agent 工程师版）](<happy-llm-notes/PyTorch 代码学习：从张量到能改训练脚本（Agent 工程师版）.md>)
 - [pytorch-lab：三个能跑的小实验](happy-llm-notes/pytorch-lab/README.md)
-- [Base LLM 补充：课程地图与 16 份逐章工程笔记](happy-llm-notes/base-llm/README.md)
+- [Base LLM 补充：课程地图与 16 份逐章工程笔记](base-llm/README.md)
+- [Hello-Agents 补充：课程地图与 16 份逐章工程笔记](hello-agents/README.md)
+- [Hello-Agents 实践指南：环境、密钥与最小可跑闭环](<hello-agents/实践指南：环境、密钥与最小可跑闭环.md>)
 
 ## 内容说明
 
@@ -62,6 +64,20 @@ Happy-LLM 教程第一至八章的学习笔记、数学补充资料，以及一�
 | Base LLM 14 | ch16 | 指令与数据同通道、OWASP 十项、权限矩阵、路径校验、token 预算、ASR/FPR 与三倍法则 |
 | Base LLM 15 | ch19 | patch 数与平方代价、InfoNCE 推导、温度手算、大 batch、零样本模板 |
 | Base LLM 16 | ch20 | Q-Former 32 token、LLaVA 576 token 与 KV cache、Chameleon/Omni、门控陷阱 |
+
+## Hello-Agents 补充（16 份，逐章）
+
+[Hello-Agents](https://github.com/datawhalechina/hello-agents) 是 Datawhale 的《从零开始构建智能体》。它和上面两套不抢地盘：Happy-LLM 讲模型怎么训，Base LLM 讲 NLP 任务怎么落地，Hello-Agents 讲模型外面那层 Agent 系统怎么搭。逐章笔记只写增量——正文没算的成本、代码与正文不一致、生产环境的失败模式。
+
+| 文档 | 对应章节 | 重点 |
+| --- | --- | --- |
+| [Hello-Agents 课程地图](hello-agents/README.md) | 全课程 | 三套教程分工、16 章难度表、三条阅读路径、10 条全局勘误 |
+| [实践指南：环境、密钥与最小可跑闭环](<hello-agents/实践指南：环境、密钥与最小可跑闭环.md>) | 全书 | 版本矩阵、`.env` 模板、五条最小闭环、报错速查、成本估算 |
+| [Hello-Agents 01–04](<hello-agents/01 初识智能体：从“调用模型”到“闭环决策”.md>) | ch1–ch4 | 定义与闭环、发展史、LLM 必备 20%、ReAct/Plan-and-Solve/Reflection 三种状态机 |
+| [Hello-Agents 05–07](<hello-agents/05 低代码平台：Coze、Dify、FastGPT、n8n 的取舍.md>) | ch5–ch7 | 四平台取舍、四种编排模型、HelloAgents 接口与工具系统 |
+| [Hello-Agents 08–10](<hello-agents/08 记忆与检索：四类记忆与 RAG 的工程账.md>) | ch8–ch10 | 四类记忆与 RAG 账、上下文预算、MCP/A2A/ANP 边界 |
+| [Hello-Agents 11–12](<hello-agents/11 Agentic RL：SFT、LoRA 与 GRPO 的显存与数据账.md>) | ch11–ch12 | SFT/LoRA/GRPO 的显存与数据账、BFCL/GAIA/Judge/胜率 |
+| [Hello-Agents 13–16](<hello-agents/13 智能旅行助手：多智能体 + MCP 的全栈项目.md>) | ch13–ch16 | 三个综合项目的架构与坑、毕业设计的范围控制与工程化 |
 
 ## 本地预览
 
