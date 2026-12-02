@@ -320,6 +320,92 @@ $$
 
 ---
 
+### 2.7 逐句精读：PPO 的 Value Model 那句话
+
+原文：
+
+> PPO 通常使用一个 Value Model 估计状态价值 $V_\phi(s_t)$，再结合回报计算 advantage。大模型场景中的 Value Model 往往与策略模型规模接近，它会带来额外的显存、训练和同步成本。价值估计误差也会进一步传递到策略更新。
+
+#### 2.7.1 三句话的判断
+
+| 原句 | 判断 | 需要补的边界 |
+| --- | --- | --- |
+| PPO 通常用 Value Model 估计 $V_\phi(s_t)$，再结合回报算 advantage | 基本对 | PPO 不是必须有 Value Model；baseline 也可以来自蒙特卡洛、ReMax、RLOO、GRPO |
+| Value Model 往往与策略模型规模接近，带来显存、训练、同步成本 | 对，可量化 | 还有“策略一变、价值就过期”的分布漂移 |
+| 价值估计误差会传递到策略更新 | 方向对，机制看 $\lambda$ | 纯 baseline 误差不使期望梯度有偏；只有 bootstrap 才产生系统偏差 |
+
+#### 2.7.2 $V_\phi(s_t)$ 是什么
+
+$$
+V^{\pi}(s_t)=\mathbb E_{\tau\sim\pi}\left[R(\tau)\mid s_t\right].
+$$
+
+**它不是“答对的概率”，也不是“当前 token 的概率”，而是“从当前前缀出发，期望拿多少最终奖励”。**
+
+如果奖励只在末端给一次，那么 $V(s_T)=0$，末端 TD 误差就是 $R$。
+
+#### 2.7.3 GAE 手算
+
+$$
+\delta_t=r_t+\gamma V_\phi(s_{t+1})-V_\phi(s_t),
+\qquad
+A_t=\sum_{l=0}^{T-t}(\gamma\lambda)^{l}\delta_{t+l}.
+$$
+
+设 3 个 token，中间奖励为 0，末端 $R=1$，$V(s_0)=0.5$，$V(s_1)=0.6$，$V(s_2)=0.8$，$V(s_3)=0$，$\gamma=1$。
+
+| 量 | 值 |
+| --- | --- |
+| $\delta_0$ | $0.6-0.5=0.1$ |
+| $\delta_1$ | $0.8-0.6=0.2$ |
+| $\delta_2$ | $1-0.8=0.2$ |
+| $A$（$\lambda=0$） | $[0.1,0.2,0.2]$ |
+| $A$（$\lambda=0.5$） | $[0.25,0.3,0.2]$ |
+| $A$（$\lambda=1$） | $[0.5,0.4,0.2]$ |
+
+验证 $\lambda=1$：$A_t=R-V(s_t)$，对得上。**$V$ 越高，说明越接近成功，同样的最终奖励下“惊喜”越小。**
+
+#### 2.7.4 误差怎么传：$\lambda$ 决定
+
+| $V$ 的用法 | 误差是否使期望梯度有偏 | 原因 |
+| --- | --- | --- |
+| 纯 baseline，配蒙特卡洛回报（$\lambda=1$） | 否 | $V(s_t)$ 只依赖状态，减去它不改变期望 |
+| GAE，$\lambda<1$ | 是 | $V(s_{t+1})$ 依赖当前动作，误差进入 bootstrap 目标 |
+| 截断/超时当终止 | 是 | 把“未来还有回报”当成 0 |
+
+**符号翻转的手算**：真实 $V=[0.5,0.6,0.8]$，学到的 $V'=[0.5,0.2,0.8]$（只低估 $s_1$）。
+
+| 量 | 真值 | 用 $V'$ |
+| --- | --- | --- |
+| $A_0$（$\lambda=0$） | $0.1$ | $-0.3$ |
+| $A_0$（$\lambda=1$） | $0.5$ | $0.5$ |
+
+$\lambda=0$ 时第一个 token 的 advantage 直接翻符号；$\lambda=1$ 时中间误差被望远镜求和消掉，只剩方差变化。
+
+#### 2.7.5 成本账（4B）
+
+| 项目 | 公式 | 4B 全参 |
+| --- | --- | --- |
+| 策略 | $16N$ | 64 GB |
+| 价值 | $16N$ | 64 GB |
+| 参考（只前向） | $2N$ | 8 GB |
+| 合计（无奖励模型） | — | 136 GB |
+
+LoRA 下，价值模型若单独一份基座约 8.66 GB；若与策略共享基座只加 adapter，约 0.66 GB。**省的是优化器状态，不是基座权重。**
+
+#### 2.7.6 六个卡点
+
+| # | 卡点 | 正确理解 |
+| --- | --- | --- |
+| 1 | PPO 必须有 Value Model | 不是；baseline 可以来自组均值、留一均值、蒙特卡洛 |
+| 2 | $V(s)$ 是答对概率 | 是期望回报，不是正确率 |
+| 3 | baseline 误差一定有偏 | 纯 baseline 无偏，只增方差 |
+| 4 | $\lambda$ 只是实现细节 | 它决定误差是偏差还是方差 |
+| 5 | $V$ 可以一次训好 | $V^{\pi}$ 随策略变化而过期 |
+| 6 | 价值模型越小越省 | 容量不足会系统性低估长程回报 |
+
+---
+
 ## 3. GRPO：组内比较的数学
 
 ### 3.1 算法流程
@@ -576,6 +662,87 @@ $$
 一句话：
 
 > **GRPO = 用组内均值替代 Value Model 的 PPO 风格策略梯度。** 它省的是 baseline 的成本，不是 loss 的成本。
+
+---
+
+### 3.8 逐句精读：策略梯度公式与 GRPO
+
+原文：
+
+> 一次模型生成通常称为一次 rollout。训练的目标，是提高高奖励轨迹中动作出现的概率，同时降低低奖励轨迹中动作出现的概率。最直观的策略梯度形式为：
+>
+> $$\nabla_\theta J(\theta)=\mathbb E_{\tau\sim\pi_\theta}\left[A(\tau)\nabla_\theta\log\pi_\theta(\tau)\right].$$
+
+#### 3.8.1 这条公式在说什么
+
+$$
+J(\theta)=\mathbb E_{\tau\sim\pi_\theta}[R(\tau)]
+=\sum_\tau\pi_\theta(\tau)R(\tau).
+$$
+
+对 $\theta$ 求导，用 $\nabla\pi_\theta=\pi_\theta\nabla\log\pi_\theta$：
+
+$$
+\nabla J
+=\sum_\tau\pi_\theta(\tau)R(\tau)\nabla\log\pi_\theta(\tau)
+=\mathbb E\left[R(\tau)\nabla\log\pi_\theta(\tau)\right].
+$$
+
+再把 $R$ 换成 $R-b=A$（baseline 不改变期望），就得到正文的公式。
+
+自回归展开：
+
+$$
+\log\pi_\theta(\tau)=\sum_t\log\pi_\theta(a_t\mid s_t)
+\quad\Longrightarrow\quad
+\nabla J=\mathbb E\left[\sum_t A(\tau)\nabla\log\pi_\theta(a_t\mid s_t)\right].
+$$
+
+**这一步是整章工程的根**：轨迹级 advantage 是一个标量，被复制到每个 token 上。
+
+#### 3.8.2 那句话对不对
+
+| 原文 | 对不对 | 边界 |
+| --- | --- | --- |
+| 提高高奖励轨迹中动作的概率 | 方向对 | 严格说是提高期望回报；轨迹里的错误中间步骤也会被一起提高 |
+| 同时降低低奖励轨迹中动作的概率 | 有条件对 | 只有负 advantage 才会“降”；裸 REINFORCE 在奖励全为正时只升不降 |
+| 动作出现的概率 | 对 | 动作就是 token；轨迹概率是各 token 概率的乘积 |
+| 训练的目标 | 简化 | 目标是 $\mathbb E[R]$；概率升降只是手段 |
+
+**最关键的一条**：如果奖励全为正且没有 baseline，所有采样动作都只升不降，只是升多升少不同。真正的“降低”来自负 advantage 和 softmax 归一化。
+
+**第二个关键点**：高奖励轨迹里的动作不等于好动作。整条轨迹共享一个 advantage，信用分配是粗的。
+
+#### 3.8.3 GRPO 到底是什么
+
+| 词 | 含义 |
+| --- | --- |
+| Group | 同一道题采样一组 $G$ 条 |
+| Relative | 减组内均值（可选除标准差） |
+| Policy Optimization | 仍是策略梯度/PPO 类目标，不是新 loss |
+
+四步：
+
+1. 采样 $\{y_1,\ldots,y_G\}\sim\pi_{\theta_{\mathrm{old}}}(\cdot\mid x)$；
+2. 判题器给 $r_1,\ldots,r_G$；
+3. 组内标准化 $A_i=(r_i-\bar r)/(\mathrm{std}+\varepsilon)$；
+4. 送进 PPO clip 或 importance sampling。
+
+**它不是什么**：
+
+| 误解 | 事实 |
+| --- | --- |
+| 一种新 loss | 只定义 advantage；loss 仍是 IS/PPO |
+| 不需要参考模型 | 论文目标有 KL；demo 省了 |
+| advantage 是逐 token 的 | 本章是轨迹级，复制给每个 token |
+| 不需要 baseline | 组均值就是 baseline |
+| 一定稳定 | 仍要 on-policy、old logprob、clip；退化组照样没信号 |
+
+#### 3.8.4 三句话
+
+1. 公式就是“回报（或优势）乘对数概率梯度”；展开后逐 token 求和。
+2. “降低低奖励动作”要靠 baseline 或负 advantage，裸 REINFORCE 不会自动降。
+3. GRPO 省的是 Value Model，不是 loss；它只改 advantage 的来源，不改策略梯度的骨架。
 
 ---
 

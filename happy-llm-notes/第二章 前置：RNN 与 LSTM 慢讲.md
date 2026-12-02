@@ -423,19 +423,19 @@ $$
 对矩阵范数（这里用谱范数，即最大奇异值）有
 
 $$
-\Big\|\frac{\partial h_t}{\partial h_k}\Big\|_2
-\le\prod_{j=k+1}^{t}\big\|\mathrm{diag}(1-h_j^2)\big\|_2\cdot\|W_h\|_2.
+\Big\Vert\frac{\partial h_t}{\partial h_k}\Big\Vert_2
+\le\prod_{j=k+1}^{t}\big\Vert\mathrm{diag}(1-h_j^2)\big\Vert_2\cdot\Vert W_h\Vert_2.
 $$
 
 记
 
-- $\gamma=\max_j\|\mathrm{diag}(1-h_j^2)\|_2=\max_j\max_i(1-h_{j,i}^2)\le1$；
-- $\beta=\|W_h\|_2$。
+- $\gamma=\max_j\Vert\mathrm{diag}(1-h_j^2)\Vert_2=\max_j\max_i(1-h_{j,i}^2)\le1$；
+- $\beta=\Vert W_h\Vert_2$。
 
 则
 
 $$
-\Big\|\frac{\partial h_t}{\partial h_k}\Big\|_2\le(\gamma\beta)^{t-k}.
+\Big\Vert\frac{\partial h_t}{\partial h_k}\Big\Vert_2\le(\gamma\beta)^{t-k}.
 $$
 
 **两种结局**：
@@ -480,7 +480,7 @@ $$
 
 隐藏状态一旦饱和（绝对值接近 1），梯度就被压得很小。而 RNN 很容易饱和，因为 $W_hh_{t-1}$ 会不断累积。具体地：
 
-- 若 $W_h$ 的谱半径 $\rho>1$，$\|z_t\|$ 大致按 $\rho^t$ 增长，很快进入饱和区；
+- 若 $W_h$ 的谱半径 $\rho>1$，$\Vert z_t\Vert$ 大致按 $\rho^t$ 增长，很快进入饱和区；
 - 若 $\rho<1$，$z_t$ 又会收缩到偏置附近，隐藏状态几乎不变，梯度同样很弱；
 - 只有 $\rho\approx1$ 的窄区间里，tanh 才工作在导数较大的线性区。
 
@@ -546,7 +546,7 @@ $$
 - $\mathrm{diag}(1-h_j^2)$：tanh 饱和时小于 1；
 - $W_h$：它的奇异值通常不等于 1，小于 1 的方向会衰减。
 
-如果想让梯度不衰减，需要 $\|J_j\|\approx1$。但 tanh 饱和让第一个因子 $<1$，于是只能靠 $W_h$ 的奇异值 $>1$ 来补偿；而 $W_h$ 一旦 $>1$，前向的 $z_t$ 又容易发散、饱和得更快。**这是一个结构性矛盾**：前向要稳定，反向就要衰减；反向要传得远，前向就不稳。
+如果想让梯度不衰减，需要 $\Vert J_j\Vert\approx1$。但 tanh 饱和让第一个因子 $<1$，于是只能靠 $W_h$ 的奇异值 $>1$ 来补偿；而 $W_h$ 一旦 $>1$，前向的 $z_t$ 又容易发散、饱和得更快。**这是一个结构性矛盾**：前向要稳定，反向就要衰减；反向要传得远，前向就不稳。
 
 LSTM（Hochreiter & Schmidhuber, 1997）的想法是：**再加一条几乎线性的通道**，让信息和梯度可以沿着它直接流动，只被“门”控制开合。这条通道的雅可比不含 $W_h$，也不含 tanh 导数（见 §5.5），所以能绕开上面的矛盾。
 
@@ -1332,15 +1332,15 @@ $$
 $$
 
 $$
-\Big\|\frac{\partial h_t}{\partial h_k}\Big\|_2\le(\gamma\|W_h\|_2)^{t-k},
+\Big\Vert\frac{\partial h_t}{\partial h_k}\Big\Vert_2\le(\gamma\Vert W_h\Vert_2)^{t-k},
 \qquad
-\gamma=\max_j\|1-h_j^2\|_\infty\le1.
+\gamma=\max_j\Vert1-h_j^2\Vert_\infty\le1.
 $$
 
 ### 10.3 梯度裁剪
 
 $$
-g\leftarrow g\cdot\min\Big(1,\frac{c}{\|g\|}\Big).
+g\leftarrow g\cdot\min\Big(1,\frac{c}{\Vert g\Vert}\Big).
 $$
 
 ### 10.4 LSTM
