@@ -25,6 +25,22 @@
 | `第 1–8 章串行学习路线：给工作多年的本科生.md` | 全书（总纲） | 三个原则（先直觉后公式、先能跑后较真、先判断后实现）、全局依赖图、两条阅读顺序（造模型 / 用模型）、八章“带走三件事 + 必须读 + 可跳过 + 工程动作 + 自测”、八周计划、10 小时面试冲刺、数学补丁清单、工程补丁清单、跨章 20 题、七条路线错误 |
 | `PyTorch 代码学习：从张量到能改训练脚本（Agent 工程师版）.md` | 工具（跨章） | 先正面回答“做 Agent 要不要学 PyTorch”：四层能力模型（应用编排 / 模型接入 / 训练 / 系统）与投入产出表；Windows 上 uv/conda/venv 三种安装、Jupyter 内核注册、八个安装坑；**张量**的 shape/dtype/device、LLM 形状语义、broadcasting 四例、gather 取 logprob；**autograd** 计算图、链式法则手算、`no_grad`/`inference_mode`/`detach` 区别、梯度累加；**`nn.Module`** 参数量手算、`train/eval`、`state_dict`；**数据** padding/`-100`/`collate_fn`/Windows `num_workers`；**训练循环** 20 行骨架、过拟合单 batch、loss 曲线诊断、warmup+cosine、AMP、checkpoint；显存四本账与 OOM 排查；手写 attention 并与 `scaled_dot_product_attention` 对拍；五个断言 + 报错速查；与 Agent 的七个连接点（logprob、采样、读源码）；20 小时计划、10 道练习、速查表、10 条误解 |
 | `pytorch-lab/`（目录） | 工具（配套实验） | 三个免联网、免 GPU 的 notebook：`01_tensor_autograd`、`02_nn_module_train_loop`（字符级 LM，先过拟合单 batch）、`03_attention`（与官方实现对拍）；`env_check.py` 环境自检；`requirements.txt`；安装与排错说明 |
+| `base-llm/`（目录） | Base LLM 教程 | 七份工程补充 + 一张课程地图：文本分类与 NER、PEFT/LoRA/QLoRA、量化与 DeepSpeed、部署与 CI、大模型安全、多模态、MoE/解码/ICL；每份含手算、工程坑、勘误表与自测 |
+
+## Base LLM 补充（七份）
+
+[Base LLM](https://github.com/datawhalechina/base-llm) 是 Datawhale 的《从 NLP 到 LLM 的算法全栈教程》。它和 Happy-LLM 约 40% 重叠、60% 互补：重叠的是 NLP → Transformer → BERT/GPT 这条理论主线，互补的是工程落地（分类/NER、量化、部署、CI）与前沿（MoE、多模态、安全）。理论看 Happy-LLM，工程看 Base LLM。
+
+| 文件 | 对应 | 核心增量 |
+| --- | --- | --- |
+| [`base-llm/README.md`](./base-llm/README.md) | 全课程 | 两套教程对照表、三条学习路径、七份补充分工、Base LLM 自身 20 条勘误 |
+| [`01 文本分类与 NER`](./base-llm/01%20文本分类与%20NER：从数据到上线.md) | ch7、ch8 | 三条基线取舍、mask 池化、RNN pack、BIO/BMES、嵌套实体、实体级 F1、上线检查表 |
+| [`02 PEFT、LoRA 与 QLoRA`](./base-llm/02%20PEFT、LoRA%20与%20QLoRA：从公式到%20LLaMA-Factory.md) | ch11、ch12 | 低秩参数量手算、$\alpha/r$、target_modules 陷阱、NF4 与双量化字节账、DPO 完整推导、LLaMA-Factory 配置 |
+| [`03 量化与 DeepSpeed`](./base-llm/03%20量化与%20DeepSpeed：显存账与工程取舍.md) | ch13 | 量化省带宽而非算力、GPTQ/AWQ/BNB/FP8 选型、16 字节账、ZeRO 三阶段、offload 与激活、FSDP2 |
+| [`04 部署：FastAPI、Docker 与 CI`](./base-llm/04%20部署：FastAPI、Docker%20与%20CI.md) | ch14、ch15 | 事件循环阻塞、HTTPException 被吞、lifespan、并发与 worker 账、镜像层缓存、uv 源策略、systemd、构建部署分离 |
+| [`05 大模型安全`](./base-llm/05%20大模型安全：威胁建模与护栏.md) | ch16 | 指令与数据同通道、OWASP 十项落地、权限矩阵、路径校验、token 预算、RAG 租户隔离、ASR/FPR 与三倍法则 |
+| [`06 多模态`](./base-llm/06%20多模态：ViT、CLIP、BLIP-2%20与%20LLaVA.md) | ch19、ch20 | patch 数与平方代价、InfoNCE 推导、温度手算、Q-Former 32 token、LLaVA 576 token 与 KV cache、Chameleon/Omni token 预算 |
+| [`07 MoE、解码与 ICL`](./base-llm/07%20MoE、解码策略与上下文学习.md) | ch6、ch5 | 稀疏激活省 FLOPs 不省显存、容量公式、aux loss 手算、解码四件套手算、KV cache 账、CoT/ToT 成本、HF 四件套与 chat template |
 
 ## 阅读顺序
 
