@@ -217,7 +217,58 @@ pip install torch transformers datasets accelerate scikit-learn
 
 ---
 
-## 10. 速查表
+## 10. 四视角补遗：数学、工程、代码、历史
+
+> 同一章换四个镜头：数学给可验算的式子，工程给取舍，代码给能跑的形状，历史给“它替代了谁”。
+
+### 10.1 数学：困惑度到底在算什么
+
+语言模型的链式分解：
+
+$$P(w_{1:N})=\prod_{t=1}^{N}p(w_t\mid w_{<t}).$$
+
+困惑度是平均负对数似然的指数：
+
+$$\mathrm{PPL}=\exp\left(-\frac{1}{N}\sum_{t=1}^{N}\log p(w_t\mid w_{<t})\right).$$
+
+**手算**：词表 $V=1000$，模型完全均匀，每词概率 $1/1000$，则 $\mathrm{PPL}=1000$。若某模型 $\mathrm{PPL}=10$，等价于“每一步在 10 个候选里犹豫”，交叉熵 $H=\log_2 10\approx3.32$ bit。
+
+**为什么 n-gram 必然被淘汰**：$n$-gram 参数量约 $V^n$。$V=5\times10^4$ 时，5-gram 是 $3.1\times10^{23}$ 个槽位，语料里绝大多数是 0。神经语言模型用连续表示把这个巨型查找表压成了一个函数。
+
+### 10.2 工程：环境不是“装好就行”
+
+| 方案 | 解析速度 | 锁文件 | 适合 |
+| --- | --- | --- | --- |
+| conda | 慢 | `environment.yml` 弱锁 | 需要非 Python 依赖（CUDA、MKL） |
+| venv + pip | 中 | `requirements.txt` 半锁 | 传统项目 |
+| uv | 快 | `uv.lock` 强锁 | 2026 年默认 |
+
+三个必须固定的东西：Python 小版本、依赖版本（锁文件）、CUDA 驱动下限。**驱动只向后兼容**：新驱动能跑旧 CUDA，旧驱动跑不了新 CUDA。
+
+### 10.3 代码：三行自检
+
+```bash
+uv venv --python 3.12
+uv pip install -r requirements.txt
+python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
+```
+
+`cuda.is_available()` 为 `False` 的三个常见原因：装成了 `+cpu` 轮子、驱动版本低于轮子要求、在 WSL 里没装 GPU 映射。先看版本号后缀，再查驱动，最后才怀疑代码。
+
+### 10.4 历史：四次范式迁移
+
+| 年代 | 主线 | 代表 | 留下的东西 |
+| --- | --- | --- | --- |
+| 1950s–1980s | 规则与符号 | 机器翻译、专家系统 | 词性、句法树的概念 |
+| 1980s–2010s | 统计学习 | HMM、CRF、SVM | 标注体系、评测指标 |
+| 2013–2017 | 表示学习 | word2vec、RNN、注意力 | 词向量、端到端训练 |
+| 2018– | 预训练 + 对齐 | BERT、GPT、RLHF | 一个模型通吃任务 |
+
+**读法**：每一代不是推翻上一代，而是把上一代的“人工特征”换成“学出来的表示”。NER 的 BIO 标注（1990s）今天还在用，只是贴标签的人从规则换成了 BERT。
+
+---
+
+## 11. 速查表
 
 | 概念 | 一句话 |
 | --- | --- |
@@ -234,7 +285,7 @@ pip install torch transformers datasets accelerate scikit-learn
 
 ---
 
-## 11. 参考
+## 12. 参考
 
 1. base-llm ch1：`D:\code\base-llm\docs\chapter1`
 2. Jurafsky, D. & Martin, J. H. Speech and Language Processing. <https://web.stanford.edu/~jurafsky/slp3/>

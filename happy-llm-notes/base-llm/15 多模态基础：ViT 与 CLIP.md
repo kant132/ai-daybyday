@@ -282,7 +282,79 @@ batch 内语义相同但被当作负样本的图文对，会把相似表示推�
 
 ---
 
-## 8. 速查表
+## 8. 四视角补遗：数学、工程、代码、历史
+
+> 多模态的两条底层算术：**token 数随面积走，注意力成本随 token 数平方走**。记住这两条，选型就不会离谱。
+
+### 8.1 数学：三个公式
+
+**patch 数**：
+
+$$N=\frac{HW}{P^2},\qquad N_{\text{seq}}=N+1.$$
+
+336×336、patch 14 → $24\times24=576$，加 CLS 是 577。
+
+**注意力 FLOPs**：
+
+$$\text{FLOPs}\approx4N^2d+8Nd^2.$$
+
+$N$ 从 196 到 1024，第一项从 $1.2\times10^8$ 涨到 $3.2\times10^9$，约 27 倍。
+
+**InfoNCE**：
+
+$$\mathcal{L}=-\frac{1}{B}\sum_{i=1}^{B}\log\frac{\exp(s_{ii})}{\sum_{j}\exp(s_{ij})},\qquad s_{ij}=\tau\,v_i^\top t_j.$$
+
+**手算温度**：相似度 $[2,1,0]$，$T=1$ 时 softmax 是 $[0.665,0.245,0.090]$；$T=0.5$ 时是 $[0.867,0.117,0.016]$。**温度只改尖锐度，不改排序。**
+
+### 8.2 工程：分辨率、batch、假负例
+
+| 变量 | 调大 | 代价 |
+| --- | --- | --- |
+| 分辨率 | token 变多、细节更好 | 注意力平方增长 |
+| batch | 负样本多、对比更强 | 显存线性增长 |
+| 温度 | 更平滑 | 信号变弱 |
+
+**假负例**：batch 内语义相同的图文对被当成负样本，会把相似表示推远。缓解靠去重、标签感知 mask、更大更多样的数据。
+
+### 8.3 代码：CLIP 前向与位置插值
+
+```python
+from transformers import CLIPModel, CLIPProcessor
+
+model = CLIPModel.from_pretrained("openai/clip-vit-base-patch32")
+proc = CLIPProcessor.from_pretrained("openai/clip-vit-base-patch32")
+
+inputs = proc(text=texts, images=image, return_tensors="pt", padding=True)
+out = model(**inputs)
+probs = out.logits_per_image.softmax(dim=-1)
+```
+
+```python
+pos = F.interpolate(
+    pos_embed.reshape(1, 14, 14, -1).permute(0, 3, 1, 2),
+    size=(24, 24), mode="bilinear", align_corners=False,
+).permute(0, 2, 3, 1).reshape(1, 576, -1)
+```
+
+**检查 `logit_scale` 是否在 `model.parameters()` 里**：不在的话温度永远停在初始值，训练等于白跑。
+
+### 8.4 历史：视觉 backbone 的迁移
+
+| 年份 | 工作 | 关键点 |
+| --- | --- | --- |
+| 2012 | AlexNet | 卷积 + GPU 训练 |
+| 2014 | VGG | 小卷积堆深 |
+| 2015 | ResNet | 残差解决退化 |
+| 2020 | ViT | patch + Transformer |
+| 2021 | CLIP | 图文对比，零样本 |
+| 2023 | SigLIP | sigmoid 损失，去全局 softmax |
+| 2023 | DINOv2 | 自监督通用视觉特征 |
+
+**读法**：ViT 不是“Transformer 打败了 CNN”，而是“数据够多时，归纳偏置可以少一点”。CLIP 的贡献也不是结构，而是**用自然语言监督把分类变成检索**。
+
+---
+
+## 9. 速查表
 
 | 量 | 公式/取值 | 备注 |
 | --- | --- | --- |
@@ -296,7 +368,7 @@ batch 内语义相同但被当作负样本的图文对，会把相似表示推�
 
 ---
 
-## 9. 参考
+## 10. 参考
 
 1. Dosovitskiy, A. et al. An Image is Worth 16x16 Words. 2020. <https://arxiv.org/abs/2010.11929>
 2. Radford, A. et al. Learning Transferable Visual Models From Natural Language Supervision. 2021. <https://arxiv.org/abs/2103.00020>

@@ -381,7 +381,77 @@ pooler 多了一个 tanh 线性层；检索时常直接用 `[CLS]` 或 mean pool
 
 ---
 
-## 9. 速查表
+## 9. 四视角补遗：数学、工程、代码、历史
+
+> BERT/GPT/T5 的差别可以压缩成三行判据：**看得见谁、预测什么、怎么用**。这一节把这三行展开成可算、可跑、可追溯。
+
+### 9.1 数学：MLM 的 15% 与 80/10/10
+
+BERT 随机选 15% 的 token 参与预测，其中：
+
+| 比例 | 处理 | 目的 |
+| --- | --- | --- |
+| 80% | 换成 `[MASK]` | 学会从上下文填 |
+| 10% | 换成随机词 | 防止只认 `[MASK]` |
+| 10% | 保持不变 | 让表示与下游一致 |
+
+损失只在这 15% 上算，其余位置不贡献梯度：
+
+$$\mathcal{L}_{\text{MLM}}=-\frac{1}{|\mathcal{M}|}\sum_{t\in\mathcal{M}}\log p_\theta(w_t\mid w_{\setminus\mathcal{M}}).$$
+
+**手算**：序列 128 token，约 19 个被选中；batch 32，则每步约 608 个预测，而不是 4096 个。**这就是 BERT 训练比同规模自回归模型“看起来便宜”的原因**——监督信号只有 15%。
+
+**T5 的 span corruption**：把连续片段替换成哨兵 `<extra_id_k>`，解码时输出“哨兵 + 原片段”。平均 span 长度 3、破坏 15%，本质是“去噪自编码”。
+
+### 9.2 工程：tokenizer 与模型是绑定的
+
+| 错配 | 现象 |
+| --- | --- |
+| 用 A 模型配 B 分词器 | 词表 id 错位，输出乱码 |
+| 忘记 `add_special_tokens` | 分类头看不到 `[CLS]` |
+| padding 侧选错 | 解码器左边 pad 才是对的 |
+| 不做截断 | 超长直接报错或静默截断 |
+
+**判据**：`tokenizer.vocab_size` 必须等于 `model.config.vocab_size`，否则 embedding 越界。
+
+### 9.3 代码：HF 四件套的最小闭环
+
+```python
+from transformers import AutoTokenizer, AutoModelForSequenceClassification
+
+name = "bert-base-chinese"
+tok = AutoTokenizer.from_pretrained(name)
+model = AutoModelForSequenceClassification.from_pretrained(name, num_labels=4)
+
+batch = tok(
+    ["这是一句话", "这是另一句"],
+    padding=True,
+    truncation=True,
+    max_length=128,
+    return_tensors="pt",
+)
+logits = model(**batch).logits       # (2, 4)
+```
+
+四个对象的职责：`Tokenizer` 管文本到 id，`Model` 管 id 到表示，`Config` 管结构超参，`Trainer` 管循环。**换模型只换名字，不换代码**，这是 HF 生态真正的价值。
+
+### 9.4 历史：三年定格局
+
+| 年份 | 工作 | 关键设计 |
+| --- | --- | --- |
+| 2018 | ELMo | 双向 LSTM，层加权 |
+| 2018 | GPT-1 | 单向解码器 + 生成式预训练 |
+| 2018 | BERT | 双向编码器 + MLM + NSP |
+| 2019 | GPT-2 | 更大 + zero-shot 多任务 |
+| 2019 | T5 | 统一成 text-to-text |
+| 2019 | RoBERTa | 去掉 NSP、动态 mask |
+| 2020 | GPT-3 | 175B + in-context learning |
+
+**读法**：三条路线不是三个模型，而是三个问题的三种答案——**要不要看双向、预测 token 还是片段、输出判别还是生成**。今天的 LLM 基本是“GPT 路线 + 更大规模 + 对齐”。
+
+---
+
+## 10. 速查表
 
 | 项 | 取值 |
 | --- | --- |
@@ -398,7 +468,7 @@ pooler 多了一个 tanh 线性层；检索时常直接用 `[CLS]` 或 mean pool
 
 ---
 
-## 10. 参考
+## 11. 参考
 
 1. base-llm ch5：`D:\code\base-llm\docs\chapter5`
 2. Devlin, J. et al. BERT. 2018. <https://arxiv.org/abs/1810.04805>

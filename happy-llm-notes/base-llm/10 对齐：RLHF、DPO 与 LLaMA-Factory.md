@@ -266,7 +266,79 @@ chosen 与 rejected 的绝对概率同时下降，但差值仍扩大；只看相
 
 ---
 
-## 7. 速查表
+## 7. 四视角补遗：数学、工程、代码、历史
+
+> 对齐的数学只有一条主线：**把偏好变成一个可微的差**。RLHF 绕了三圈，DPO 一步到位。
+
+### 7.1 数学：从目标到损失
+
+**RLHF 的目标**：
+
+$$\max_{\pi}\ \mathbb{E}_{x,y\sim\pi}\left[r(x,y)\right]-\beta\,\mathrm{KL}\!\left(\pi(\cdot\mid x)\,\Vert\,\pi_{\text{ref}}(\cdot\mid x)\right).$$
+
+它有闭式最优解：
+
+$$\pi^{*}(y\mid x)=\frac{1}{Z(x)}\pi_{\text{ref}}(y\mid x)\exp\!\left(\frac{r(x,y)}{\beta}\right).$$
+
+**反解奖励**并代入 Bradley-Terry，$Z(x)$ 相消，得到 DPO：
+
+$$\mathcal{L}_{\text{DPO}}=-\log\sigma\!\left(\beta\left[\log\frac{\pi(y_w)}{\pi_{\text{ref}}(y_w)}-\log\frac{\pi(y_l)}{\pi_{\text{ref}}(y_l)}\right]\right).$$
+
+**手算**：$\beta=0.1$，chosen 的 log ratio 是 $-0.5$，rejected 是 $-0.7$，margin $=0.1\times0.2=0.02$，$\sigma(0.02)=0.505$，loss $=0.683$。**margin 为 0 时 loss 恒为 $\log2\approx0.693$。**
+
+**一个容易被忽略的事实**：DPO 只约束差值。chosen 与 rejected 的绝对概率可以一起下降，这叫 likelihood displacement。
+
+### 7.2 工程：成本在数据和显存
+
+| 项 | PPO | DPO |
+| --- | --- | --- |
+| 同时驻留模型 | 4 个 | 2 个 |
+| 需要奖励模型 | 是 | 否 |
+| 需要在线采样 | 是 | 否 |
+| 主要成本 | 采样 + 训练 | **偏好数据** |
+
+**显存手算**：4 个 7B、bf16，光权重 56 GB；加优化器与激活，80G 单卡很紧。DPO 两个 7B 是 28 GB，加 LoRA 才勉强单卡。
+
+### 7.3 代码：两个必须对齐的字段
+
+```yaml
+stage: dpo
+pref_beta: 0.1
+pref_loss: sigmoid
+template: qwen
+finetuning_type: lora
+```
+
+```python
+# trl 的等价写法
+trainer = DPOTrainer(
+    model=model,
+    ref_model=ref_model,
+    beta=0.1,
+    train_dataset=ds,
+    tokenizer=tok,
+)
+```
+
+**两个隐形坑**：`ref_model=None` 时 trl 会复制一份策略模型当参考，显存直接翻倍；`template` 与推理不一致时，模型看到的特殊 token 顺序变了，效果断崖。
+
+### 7.4 历史：八年三代
+
+| 年份 | 工作 | 关键点 |
+| --- | --- | --- |
+| 2017 | Christiano 等 | 人类偏好 + 奖励学习 |
+| 2022 | InstructGPT | SFT + RM + PPO 三阶段定型 |
+| 2023 | DPO | 去掉奖励模型，闭式推导 |
+| 2022 | Constitutional AI | 用规则替代部分人工标注 |
+| 2024 | KTO | 只要“好/坏”标签，不需配对 |
+| 2024 | GRPO | 组内基线，去掉 critic |
+| 2025 | DeepSeek-R1 | 可验证奖励 + 强化推理 |
+
+**读法**：方向一直是“减少人工、减少模型、减少在线采样”。但**没有一种方法能绕过“高质量偏好数据”**——省掉的都是算力，不是标注。
+
+---
+
+## 8. 速查表
 
 | 量 | 公式/取值 | 备注 |
 | --- | --- | --- |
@@ -280,7 +352,7 @@ chosen 与 rejected 的绝对概率同时下降，但差值仍扩大；只看相
 
 ---
 
-## 8. 参考
+## 9. 参考
 
 1. Rafailov, R. et al. Direct Preference Optimization. 2023. <https://arxiv.org/abs/2305.18290>
 2. Ouyang, L. et al. Training language models to follow instructions with human feedback. 2022. <https://arxiv.org/abs/2203.02155>

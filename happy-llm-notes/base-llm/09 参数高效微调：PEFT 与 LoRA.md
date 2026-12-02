@@ -338,7 +338,74 @@ adapter 很小，可以共享一份基座，按请求路由不同 adapter；合�
 
 ---
 
-## 7. 速查表
+## 7. 四视角补遗：数学、工程、代码、历史
+
+> LoRA 的公式只有一行，难的是“加在哪、加多大、什么时候合并”。这一节把这三问补上。
+
+### 7.1 数学：三行账
+
+**全量训练字节数**：
+
+$$M_{\text{train}}=N\left(2+2+4+4+4\right)=16N.$$
+
+**LoRA 单层参数**：
+
+$$N_{\text{LoRA}}=r(d+k).$$
+
+**手算**：$d=k=4096$、$r=16$，$16\times8192=131{,}072$；全量 $4096^2=16{,}777{,}216$，比例 $0.78\%$。
+
+**缩放的作用**：
+
+$$\Delta W=\frac{\alpha}{r}BA.$$
+
+$\alpha=2r$ 时系数为 2；换成 $r=32$、$\alpha=64$ 时系数仍是 2，**有效学习率不变**。这就是“换 rank 不用重调 lr”的由来。
+
+**NF4 的分位点**：把标准正态分成 16 个等概率区间，代表值取中点。双量化再压 scale：
+
+$$b_{\text{eff}}=4+\frac{8}{64}+\frac{32}{64\times256}=4.127\ \text{bit}.$$
+
+### 7.2 工程：三个选择
+
+| 选择 | 省 | 代价 |
+| --- | --- | --- |
+| 只加 $q,v$ | 参数最少、最稳 | 容量小，风格微调够用 |
+| 加全部线性层 | 表达强 | 参数约 1%，显存与时间上升 |
+| 合并权重 | 推理零开销 | 失去多 adapter 能力 |
+
+**多租户的正确姿势**：保留一份基座 + 多个 adapter，按请求路由；**不要**为每个客户合并一份 7B。
+
+### 7.3 代码：先打印再训练
+
+```python
+model.print_trainable_parameters()
+# trainable params: 8,388,608 || all params: 7,250,000,000 || trainable%: 0.1157
+```
+
+```python
+from peft import prepare_model_for_kbit_training
+
+model = prepare_model_for_kbit_training(model)
+model.config.use_cache = False
+```
+
+**三个数字判读**：`0.08%` 左右通常只命中了 $q,v$；`0.3%–0.6%` 是加了 FFN；`>2%` 说明 embedding 或 `lm_head` 被算进去了。先看这个数，再决定要不要开训。
+
+### 7.4 历史：五年四步
+
+| 年份 | 工作 | 关键点 |
+| --- | --- | --- |
+| 2019 | Houlsby Adapter | 层间插小模块，有推理开销 |
+| 2021 | Prefix/P-Tuning | 只训前缀向量，占上下文 |
+| 2021 | LoRA | 低秩增量，可合并 |
+| 2022 | IA³ | 只学缩放向量 |
+| 2023 | QLoRA | NF4 + 双量化 + 分页优化器 |
+| 2024 | DoRA | 权重分解为幅度与方向 |
+
+**读法**：PEFT 的演化方向是“可训参数越来越少，推理开销越来越小”。LoRA 之所以成为默认，是因为它同时满足这两条，还能合并。
+
+---
+
+## 8. 速查表
 
 | 量 | 公式/取值 | 备注 |
 | --- | --- | --- |
@@ -354,7 +421,7 @@ adapter 很小，可以共享一份基座，按请求路由不同 adapter；合�
 
 ---
 
-## 8. 参考
+## 9. 参考
 
 1. Hu, E. et al. LoRA: Low-Rank Adaptation of Large Language Models. 2021. <https://arxiv.org/abs/2106.09685>
 2. Zhang, Q. et al. AdaLoRA. 2023. <https://arxiv.org/abs/2303.10512>

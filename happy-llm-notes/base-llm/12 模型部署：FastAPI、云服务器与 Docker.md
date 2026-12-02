@@ -430,7 +430,77 @@ TTFT 优化首字延迟；TPOT 优化吞吐。
 
 ---
 
-## 7. 速查表
+## 7. 四视角补遗：数学、工程、代码、历史
+
+> 部署的“数学”只有排队论那几条，但它决定了你该开几个 worker、要不要限流。
+
+### 7.1 数学：三个式子
+
+**吞吐**：
+
+$$QPS\approx\frac{W\cdot T}{L},$$
+
+$W$ 是 worker 数、$T$ 是每 worker 并发、$L$ 是单请求耗时（秒）。
+
+**手算**：2 worker × 4 并发 ÷ 0.2 秒 = 40 QPS。若单请求 2 秒，只有 4 QPS——**这就是同步推理为什么必须先解决阻塞**。
+
+**Little 定律**：
+
+$$L_{\text{system}}=\lambda\cdot W_{\text{time}},$$
+
+系统内请求数 = 到达率 × 平均停留时间。想扛 100 QPS、每请求 200 ms，系统内必须能同时容纳 20 个。
+
+**排队延迟**：利用率 $\rho=\lambda/(c\mu)$ 接近 1 时，等待时间按 $1/(1-\rho)$ 爆炸。**70% 利用率是常见的安全线**，不是 100%。
+
+### 7.2 工程：内存比算力先崩
+
+| 配置 | 模型内存 | 风险 |
+| --- | --- | --- |
+| 1 worker、1 份模型 | 14 GB（7B fp16） | 安全 |
+| 4 worker、4 份模型 | 56 GB | 2G 主机必崩 |
+| GPU + 动态批处理 | 1 份 + KV cache | 批太大 OOM |
+
+**结论**：worker 数不是越多越好。**先算内存，再算核数。**
+
+### 7.3 代码：三个必写
+
+```python
+@asynccontextmanager
+async def lifespan(app):
+    app.state.model = load_model()
+    yield
+    app.state.model = None
+```
+
+```python
+@app.post("/predict")
+def predict(req: Req):          # 普通 def → 线程池
+    return model(req.text)
+```
+
+```python
+return StreamingResponse(gen(), media_type="text/event-stream")
+```
+
+**三个对应坑**：`async def` 里同步调用阻塞事件循环；`except Exception` 吞掉 `HTTPException`；`on_event` 已弃用。
+
+### 7.4 历史：从 CGI 到容器
+
+| 年份 | 技术 | 解决什么 |
+| --- | --- | --- |
+| 1993 | CGI | 动态网页 |
+| 2003 | WSGI | Python Web 标准接口 |
+| 2013 | Docker | 环境一致性 |
+| 2014 | Kubernetes | 编排与弹性 |
+| 2016 | ASGI | 异步与 WebSocket |
+| 2019 | FastAPI | 类型 + 自动文档 |
+| 2024 | uv | 依赖解析与安装提速 |
+
+**读法**：每一层都在解决上一层的“部署耦合”。但**容器解决环境，不解决权重分发**——模型该挂载就挂载。
+
+---
+
+## 8. 速查表
 
 | 需求 | 做法 |
 | --- | --- |
@@ -448,7 +518,7 @@ TTFT 优化首字延迟；TPOT 优化吞吐。
 
 ---
 
-## 8. 参考
+## 9. 参考
 
 1. FastAPI 文档：<https://fastapi.tiangolo.com/>
 2. Starlette 并发：<https://www.starlette.io/concurrency/>

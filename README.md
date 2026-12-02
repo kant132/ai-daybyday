@@ -45,7 +45,7 @@ Happy-LLM 教程第一至八章的学习笔记、数学补充资料，以及一�
 | 第 1–8 章串行学习路线 | 全书（总纲） | 三个原则、全局依赖图、两条阅读顺序、八章“带走三件事 + 必须读 + 可跳过 + 工程动作 + 自测”、八周计划、10 小时冲刺、数学/工程补丁清单、跨章 20 题、七条路线错误 |
 | PyTorch 代码学习 | 工具（跨章） | 先回答“做 Agent 要不要学 PyTorch”（四层能力模型 + 投入产出表）；Windows 三种安装与八个坑；张量 shape/dtype/device、broadcasting、gather 取 logprob；autograd 计算图与链式法则；`nn.Module` 与参数量；Dataset/padding/`-100`/collate；20 行训练循环、过拟合单 batch、loss 诊断、warmup、AMP、checkpoint；显存四本账与 OOM 排查；手写 attention 对拍；五个断言 + 报错速查；与 Agent 的七个连接点；20 小时计划、10 道练习 |
 | pytorch-lab | 工具（配套实验） | 三个免联网、免 GPU 的 notebook（张量与 autograd、字符级 LM 训练循环、手写 attention 对拍）+ 环境自检脚本 + 安装排错说明 |
-| Base LLM 课程地图 | 全课程 | 两套教程定位对照、16 章选读表、三条学习路径、逐章笔记索引、Base LLM 自身 8 条全局勘误（死链、章号跳号、代码与正文不一致） |
+| Base LLM 课程地图 | 全课程 | 两套教程定位对照、16 章选读表、三条学习路径、逐章笔记索引（每份含数学/工程/代码/历史四视角补遗）、Base LLM 自身 8 条全局勘误（死链、章号跳号、代码与正文不一致） |
 | Base LLM 01 | ch1 | NLP 四层次与四时代、任务地图、uv/conda 对比、六个环境坑 |
 | Base LLM 02 | ch2 | 四级文本表示、分词与子词、TF-IDF 与 CBOW/Skip-gram 手算、负采样、Gensim 参数 |
 | Base LLM 03 | ch3 | RNN 参数量、BPTT 连乘、梯度消失数值表、LSTM 加法路径、GRU、pack |

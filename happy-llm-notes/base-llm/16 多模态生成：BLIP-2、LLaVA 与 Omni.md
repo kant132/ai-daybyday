@@ -283,7 +283,82 @@ $\tanh(0)=0$，视觉分支输出为 0，梯度也为 0，永远学不动。
 
 ---
 
-## 10. 速查表
+## 10. 四视角补遗：数学、工程、代码、历史
+
+> 这一章的所有路线之争，最后都归到一个数：**一张图占多少 token**。32 还是 576，决定了成本、上下文和延迟。
+
+### 10.1 数学：两本账
+
+**视觉 KV cache**：
+
+$$M_{\text{KV}}=2\times L\times N_{\text{vis}}\times d\times b.$$
+
+**手算**：32 层、576 token、4096 维、bf16：
+
+$$2\times32\times576\times4096\times2\approx288\ \text{MiB}/\text{图}.$$
+
+4 张图就是 1.1 GiB，还没算文本与激活。
+
+**门控融合**：
+
+$$h'=h+\tanh(\alpha)\,f(v).$$
+
+$\alpha=0$ 时输出恒等于 $h$，且 $\partial h'/\partial\alpha=0$，**视觉分支永远学不动**。所以初始化必须非零，或用 bias 打破对称。
+
+**token 预算**：1 分钟视频、1 fps、每帧 576 token：
+
+$$60\times576=34{,}560\ \text{token}.$$
+
+这就是视频模型必须做时序压缩的直接原因。
+
+### 10.2 工程：冻结策略与位置对齐
+
+| 策略 | 可训 | 适用 |
+| --- | --- | --- |
+| 只训投影 | 极小 | 视觉-语言对齐 |
+| 投影 + LLM（或 LoRA） | 中 | 指令微调 |
+| 全量 | 全部 | 数据充足、追求上限 |
+
+**多轮出错先查位置**：视觉 token 在前、文本在后，RoPE 的 offset 必须一致；prefill 与 decode 的 cache offset 不一致会让第二轮开始错乱。
+
+### 10.3 代码：拼接与 offset
+
+```python
+img_emb = self.projector(vit(images))          # (B, 576, d)
+txt_emb = self.embed(text_ids)                 # (B, T, d)
+inputs = torch.cat([img_emb, txt_emb], dim=1)  # 视觉在前
+```
+
+```python
+# 门控不要零初始化
+self.img_gate = nn.Parameter(torch.ones(1))
+```
+
+```python
+# 若自己实现 RoPE，必须传 offset
+q = apply_rope(q, position_ids + past_len)
+```
+
+**检查清单**：mask 是 causal 还是全 1；视觉 token 是否参与 loss（通常不参与）；多图时是否重复插入 `image_placeholder`。
+
+### 10.4 历史：从双塔到原生统一
+
+| 年份 | 工作 | 融合方式 |
+| --- | --- | --- |
+| 2019 | ViLBERT | 双流 + 交叉注意力 |
+| 2021 | CLIP | 双塔对比，零样本 |
+| 2022 | BLIP | 理解 + 生成统一 |
+| 2023 | BLIP-2 | Q-Former 压到 32 token |
+| 2023 | LLaVA | 单层投影 + 拼接 |
+| 2024 | Chameleon | 图像离散化，共享词表 |
+| 2024 | GPT-4o | 原生多模态（细节未公开） |
+| 2025 | Qwen2.5-Omni | 理解/发声解耦，流式 |
+
+**读法**：路线从“加模块”走到“改词表”，本质是在**信息保真**和**token 成本**之间反复权衡。没有哪条路线全面胜出，只有场景匹配。
+
+---
+
+## 11. 速查表
 
 | 量 | 公式/取值 | 备注 |
 | --- | --- | --- |
@@ -298,7 +373,7 @@ $\tanh(0)=0$，视觉分支输出为 0，梯度也为 0，永远学不动。
 
 ---
 
-## 11. 参考
+## 12. 参考
 
 1. Li, J. et al. BLIP-2. 2023. <https://arxiv.org/abs/2301.12597>
 2. Liu, H. et al. Visual Instruction Tuning (LLaVA). 2023. <https://arxiv.org/abs/2304.08485>

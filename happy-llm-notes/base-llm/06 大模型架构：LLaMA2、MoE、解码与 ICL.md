@@ -390,7 +390,70 @@ all-to-all 通信，不是算力。
 
 ---
 
-## 8. 速查表
+## 8. 四视角补遗：数学、工程、代码、历史
+
+> 这一章横跨三件事：手搓 LLaMA2、MoE、解码与 ICL。它们的共同点是——**表面在换结构，实际都在算同一本账：参数、token、显存**。
+
+### 8.1 数学：三本账
+
+**LLaMA2 参数量**（$d$ 维、FFN 隐层 $h$、层数 $L$、词表 $V$）：
+
+$$N\approx L\left(4d^2+3dh\right)+2Vd.$$
+
+**手算**：$d=4096$、$h=11008$、$L=32$、$V=32000$，每层注意力 $4d^2=67.1\text{M}$、FFN $3dh=135.3\text{M}$，单层约 202.4M；32 层约 6.48B；再加 embedding 与 lm_head $2Vd=262\text{M}$，总计约 **6.74B**，这就是“7B”的由来。**embedding 只有一份，不随层数增长。**
+
+**MoE 容量**：专家 $E$、每 token 选 $k$、容量因子 $c$：
+
+$$C=\left\lceil\frac{T\cdot k}{E}\cdot c\right\rceil.$$
+
+$T=2048$、$k=2$、$E=8$、$c=1.25$，每专家容量约 640 token。超出的 token 被丢弃（或溢出到次选专家），**这就是 MoE 训练不稳定的一个来源**。
+
+**解码是改分布**：温度 $T$ 做 $p_i\propto p_i^{1/T}$；top-$p$ 保留累计概率质量 $p$ 的最小集合。**手算**：$[0.5,0.3,0.15,0.05]$、$T=2$ 时幂次为 $1/2$，归一化后约 $[0.38,0.29,0.21,0.12]$，分布变平；$T=0.5$ 时幂次为 2，约 $[0.69,0.25,0.06,0.01]$，变尖。
+
+### 8.2 工程：稀疏激活省的是 FLOPs，不是显存
+
+| 维度 | 稠密 | MoE |
+| --- | --- | --- |
+| 每 token 计算 | 全参数 | 只走 $k/E$ |
+| 权重显存 | 全量 | **仍是全量** |
+| 通信 | 少 | 需 all-to-all |
+| 稳定性 | 高 | 负载均衡难 |
+
+**常见误判**：“MoE 省显存”。不省。省的是每 token 的乘加，代价是通信、路由和更难训。**显存不够时，MoE 帮不上忙；算力不够时，它才有用。**
+
+### 8.3 代码：generate 的五个参数
+
+```python
+out = model.generate(
+    input_ids,
+    max_new_tokens=256,
+    do_sample=True,
+    temperature=0.8,
+    top_p=0.9,
+    repetition_penalty=1.1,
+)
+```
+
+四个坑：`do_sample=False` 时 `temperature`/`top_p` 全部失效；`max_new_tokens` 与 `max_length` 同时设置时前者优先（按新生成数算）；没有 `eos_token_id` 会一直生成到上限；batch 内不同长度要用 left padding。
+
+### 8.4 历史：从专家混合到上下文学习
+
+| 年份 | 工作 | 贡献 |
+| --- | --- | --- |
+| 1991 | Jacobs 的 mixtures of experts | 门控 + 专家 |
+| 2017 | Shazeer 的稀疏 MoE | top-k 路由进大规模网络 |
+| 2020 | GShard | 分布式 MoE，容量因子 |
+| 2020 | GPT-3 | in-context learning 成为范式 |
+| 2021 | Switch Transformer | top-1 路由，简化 |
+| 2022 | Chinchilla | 数据与参数同比例扩展 |
+| 2023 | Mixtral 8x7B | 开源 MoE 落地 |
+| 2024 | DeepSeekMoE | 细粒度专家 + 共享专家 |
+
+**读法**：MoE 的数学 1991 年就有了，能落地靠的是 2020 年之后的分布式训练；ICL 的数学没有定论，能落地靠的是规模。
+
+---
+
+## 9. 速查表
 
 | 量 | 公式/取值 | 备注 |
 | --- | --- | --- |
@@ -408,7 +471,7 @@ all-to-all 通信，不是算力。
 
 ---
 
-## 9. 参考
+## 10. 参考
 
 1. base-llm ch6：`D:\code\base-llm\docs\chapter6`
 2. Touvron, H. et al. LLaMA 2. 2023. <https://arxiv.org/abs/2307.09288>

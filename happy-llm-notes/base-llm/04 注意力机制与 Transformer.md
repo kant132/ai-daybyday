@@ -391,7 +391,75 @@ $2\times32\times2048\times4096\times2\approx1$ GiB。
 
 ---
 
-## 12. 速查表
+## 12. 四视角补遗：数学、工程、代码、历史
+
+> Transformer 的每个设计都有一个“不算就会错”的理由。这一节只讲这些理由。
+
+### 12.1 数学：为什么除 $\sqrt{d_k}$
+
+设 $q,k$ 各维独立、均值 0、方差 1，则点积
+
+$$\mathrm{Var}\!\left(\sum_{i=1}^{d_k}q_ik_i\right)=d_k.$$
+
+不缩放时，$d_k=64$ 的点积标准差是 8，softmax 输入跨度过大，输出接近 one-hot，梯度趋近 0。除以 $\sqrt{d_k}$ 把方差拉回 1：
+
+$$\mathrm{Var}\!\left(\frac{q^\top k}{\sqrt{d_k}}\right)=1.$$
+
+**多头参数量**（$d$ 维、$h$ 头、每头 $d/h$）：
+
+$$W_Q,W_K,W_V,W_O\in\mathbb{R}^{d\times d}\quad\Longrightarrow\quad4d^2.$$
+
+所以多头不是“参数变多”，而是**同一份预算切成 $h$ 个子空间**。
+
+**复杂度**：$O(T^2d)$。$T$ 翻倍，注意力矩阵翻 4 倍。
+
+### 12.2 工程：prefill 与 decode 是两种负载
+
+| 阶段 | 瓶颈 | 优化 |
+| --- | --- | --- |
+| prefill | 算力（大矩阵乘） | FlashAttention、并行 |
+| decode | 带宽（读权重 + KV） | 量化、KV cache、batch |
+
+**KV cache 的字节账**：
+
+$$2\times L\times T\times d_{\text{kv}}\times b.$$
+
+32 层、4096 维、bf16、4K 上下文，单请求约 2 GB。这就是长上下文贵的根源，也是 GQA/MQA 的动机。
+
+**mask 的三种**：padding mask（挡 pad）、causal mask（挡未来）、两者叠加。**一行全是 pad 时 softmax 的输入全是 $-\infty$，结果是 NaN**；要先判断有效长度。
+
+### 12.3 代码：直接调官方算子
+
+```python
+import torch.nn.functional as F
+
+out = F.scaled_dot_product_attention(
+    q, k, v,
+    attn_mask=None,
+    dropout_p=0.0,
+    is_causal=True,      # 解码时
+)
+```
+
+自己实现时三个常见错误：mask 用 `0/1` 而不是 `0/-inf`；缩放写成 $\sqrt{d}$ 而不是 $\sqrt{d_k}$；`is_causal=True` 时又手动传了一遍 causal mask（重复遮挡）。
+
+### 12.4 历史：注意力的三次形态
+
+| 年份 | 工作 | 形态 |
+| --- | --- | --- |
+| 2014 | Bahdanau 注意力 | 加性，RNN 编解码之间 |
+| 2015 | Luong 注意力 | 乘性，更省 |
+| 2017 | Transformer | 自注意力 + 多头 + 位置编码 |
+| 2018 | BERT | 双向编码器 |
+| 2020 | GPT-3 | 解码器 + scaling |
+| 2021 | RoPE | 旋转位置编码 |
+| 2022 | FlashAttention | IO 感知的精确注意力 |
+
+**读法**：注意力先解决“信息瓶颈”，再解决“并行”，最后解决“显存 IO”。三次都不是换目标，而是换实现。
+
+---
+
+## 13. 速查表
 
 | 量 | 公式 | 备注 |
 | --- | --- | --- |
@@ -407,7 +475,7 @@ $2\times32\times2048\times4096\times2\approx1$ GiB。
 
 ---
 
-## 13. 参考
+## 14. 参考
 
 1. base-llm ch4：`D:\code\base-llm\docs\chapter4`
 2. Bahdanau, D. et al. Neural Machine Translation by Jointly Learning to Align and Translate. 2014. <https://arxiv.org/abs/1409.0473>

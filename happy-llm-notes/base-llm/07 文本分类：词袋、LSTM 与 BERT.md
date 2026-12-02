@@ -255,7 +255,71 @@ pooler 是在 `[CLS]` 表示上训练的；没有 `[CLS]` 的块，pooler 输出
 
 ---
 
-## 7. 速查表
+## 7. 四视角补遗：数学、工程、代码、历史
+
+> 分类任务的模型结构年年变，**指标口径和数据处理十年没变**。这一节把不变的部分说透。
+
+### 7.1 数学：三个式子
+
+**Masked mean**：
+
+$$h=\frac{\sum_{t}m_t e_t}{\sum_t m_t},\qquad m_t\in\{0,1\}.$$
+
+**手算**：一个 5 token 的句子，真实长度 2，$e_1,e_2$ 各维为 1。无 mask 时均值是 $2/5=0.4$；有 mask 时是 $1.0$。**短句被稀释 60%**，这正是长文本分类里“短样本学不动”的算术原因。
+
+**宏平均 F1**：
+
+$$F1_{\text{macro}}=\frac{1}{C}\sum_{c=1}^{C}\frac{2P_cR_c}{P_c+R_c}.$$
+
+**Wilson 置信区间**（$n$ 个样本、准确率 $\hat p$）：
+
+$$\frac{\hat p+\frac{z^2}{2n}\pm z\sqrt{\frac{\hat p(1-\hat p)}{n}+\frac{z^2}{4n^2}}}{1+\frac{z^2}{n}}.$$
+
+$n=100$、$\hat p=0.9$ 时约 $[0.82,0.95]$。**只报 90.32% 而不报区间，等于隐藏了 ±6 个点的误差。**
+
+### 7.2 工程：先基线，再模型
+
+| 顺序 | 做什么 | 目的 |
+| --- | --- | --- |
+| 1 | 词袋 + 线性 | 知道任务上限在哪 |
+| 2 | 错误分析 | 看错的是关键词还是语义 |
+| 3 | 预训练模型 | 只为“语义”付费 |
+| 4 | 蒸馏/量化 | 把成本压回可接受 |
+
+**判断是否值得上 BERT**：把“5 个点”换算成业务收益（转化率、人工审核量），再对比 10 倍训练成本与 3 倍推理延迟。算不出来就先不上。
+
+### 7.3 代码：三个必写对的地方
+
+```python
+# 1. 变长池化
+h = (x * mask.unsqueeze(-1)).sum(1) / mask.sum(1, keepdim=True).clamp(min=1)
+
+# 2. 忽略 padding 的损失
+loss = F.cross_entropy(logits, labels, ignore_index=-100)
+
+# 3. 每块单独加特殊 token
+chunk = tokenizer(text_chunk, add_special_tokens=True,
+                  truncation=True, max_length=128)
+```
+
+第 3 条最容易被跳过：先 `encode` 整篇再切块，从第二块起就没有 `[CLS]`/`[SEP]`，而分类头恰恰取 `[CLS]`。
+
+### 7.4 历史：分类器的四代
+
+| 年份 | 方法 | 特征来源 |
+| --- | --- | --- |
+| 1990s | 朴素贝叶斯、SVM | 词袋 + TF-IDF |
+| 2014 | fastText | 词袋 + 子词 + 线性 |
+| 2014 | TextCNN | 卷积抓 n-gram |
+| 2015 | 层次注意力 | 词/句两级 |
+| 2018 | BERT 微调 | 上下文表示 |
+| 2022– | LLM zero/few-shot | 提示词 |
+
+**读法**：每一代都在减少“人工特征”。但**评测口径（macro F1、混淆矩阵）从头到尾没变**——所以先把评测做对，再换模型。
+
+---
+
+## 8. 速查表
 
 | 需求 | 做法 |
 | --- | --- |
@@ -270,7 +334,7 @@ pooler 是在 `[CLS]` 表示上训练的；没有 `[CLS]` 的块，pooler 输出
 
 ---
 
-## 8. 参考
+## 9. 参考
 
 1. base-llm ch7：`D:\code\base-llm\docs\chapter7`
 2. 20 Newsgroups：<https://scikit-learn.org/stable/datasets/real_world.html#the-20-newsgroups-text-dataset>

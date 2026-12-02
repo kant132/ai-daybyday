@@ -420,7 +420,84 @@ $3.75\times7\approx26.3$ GB，还没算激活。
 
 ---
 
-## 9. 速查表
+## 9. 四视角补遗：数学、工程、代码、历史
+
+> 这一章的所有结论都能落回两个数：**每参数几字节**、**每 token 读多少字节**。
+
+### 9.1 数学：两条下界
+
+**权重显存**（$b_{\text{eff}}$ 以 bit 计）：
+
+$$M=\frac{N\times b_{\text{eff}}}{8},\qquad b_{\text{eff}}=4+\frac{4}{g}\ \text{(W4A16)}.$$
+
+$g=128$ 时 $b_{\text{eff}}=4.031$ bit $=0.504$ 字节，7B 约 **3.53 GB**；加上分组 zero 等元数据，工程估算用 0.53–0.56 B/param。
+
+**解码带宽下界**：
+
+$$t_{\text{token}}\ge\frac{M}{\text{BW}}.$$
+
+**手算**：7B、INT4、3.5 GB，HBM 2 TB/s：
+
+$$t=\frac{3.5}{2000}\approx1.75\ \text{ms}\quad\Longrightarrow\quad\le570\ \text{token/s}.$$
+
+**这就是“量化加速”的物理来源**：它减少的是搬运量，不是运算量。
+
+**ZeRO 的分项**：设数据并行度 $D$，
+
+$$M_{\text{ZeRO-2}}=2+\frac{14}{D}\ \text{B/param}.$$
+
+7B、$D=8$：$3.75\times7\approx26.3$ GB/卡。
+
+### 9.2 工程：省显存和提吞吐是两件事
+
+| 目标 | 手段 | 不要用 |
+| --- | --- | --- |
+| 单卡放得下 | AWQ/GPTQ W4A16 | GPTQ 去解决训练 OOM |
+| 训练放得下 | ZeRO / FSDP | 量化基座去省优化器 |
+| 吞吐更高 | FP8 + 批处理 | 只降位宽不看 kernel |
+| 长序列 | 检查点 + 序列并行 | 只加卡 |
+
+**校准集决定上限**：通用语料校准，代码/数学会掉；业务语料校准，通用会掉。**没有免费的统一校准集。**
+
+### 9.3 代码：三条命令
+
+```python
+from llmcompressor import oneshot
+from llmcompressor.modifiers.quantization import GPTQModifier
+
+oneshot(model=model, dataset=calib, recipe=GPTQModifier(
+    targets="Linear", scheme="W4A16", ignore=["lm_head"]),
+    max_seq_length=2048, num_calibration_samples=128)
+```
+
+```bash
+vllm serve ./qwen-w4a16 --quantization compressed-tensors --dtype bfloat16
+```
+
+```bash
+deepspeed --num_gpus=8 train.py --deepspeed ds_config.json
+```
+
+**验证顺序**：数值（同 prompt 语义一致）→ PPL（涨幅 <5%）→ 任务（掉点 <2）→ 显存（接近 0.53 B/param）→ 吞吐（vLLM benchmark）。
+
+### 9.4 历史：十年两条线
+
+| 年份 | 工作 | 线 |
+| --- | --- | --- |
+| 2015 | Han 等 | 剪枝 + 量化 + 霍夫曼编码 |
+| 2019 | ZeRO | 切优化器状态 |
+| 2020 | ZeRO-Offload | 借 CPU 内存 |
+| 2022 | GPTQ | 二阶误差补偿 |
+| 2022 | SmoothQuant | 激活离群值前移 |
+| 2023 | AWQ | 激活感知的权重保护 |
+| 2023 | FP8 格式 | H100 原生支持 |
+| 2024 | FSDP2 | PyTorch 原生分片 |
+
+**读法**：量化线解决“推理放不下/跑不快”，并行线解决“训练放不下”。两条线在 QLoRA 处交叉，但目标不同——**QLoRA 是训练技术，不是部署技术**。
+
+---
+
+## 10. 速查表
 
 | 量 | 公式/取值 | 备注 |
 | --- | --- | --- |
@@ -438,7 +515,7 @@ $3.75\times7\approx26.3$ GB，还没算激活。
 
 ---
 
-## 10. 参考
+## 11. 参考
 
 1. Frantar, E. et al. GPTQ. 2022. <https://arxiv.org/abs/2210.17323>
 2. Lin, J. et al. AWQ. 2023. <https://arxiv.org/abs/2306.00978>

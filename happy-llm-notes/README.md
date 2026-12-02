@@ -25,7 +25,7 @@
 | `第 1–8 章串行学习路线：给工作多年的本科生.md` | 全书（总纲） | 三个原则（先直觉后公式、先能跑后较真、先判断后实现）、全局依赖图、两条阅读顺序（造模型 / 用模型）、八章“带走三件事 + 必须读 + 可跳过 + 工程动作 + 自测”、八周计划、10 小时面试冲刺、数学补丁清单、工程补丁清单、跨章 20 题、七条路线错误 |
 | `PyTorch 代码学习：从张量到能改训练脚本（Agent 工程师版）.md` | 工具（跨章） | 先正面回答“做 Agent 要不要学 PyTorch”：四层能力模型（应用编排 / 模型接入 / 训练 / 系统）与投入产出表；Windows 上 uv/conda/venv 三种安装、Jupyter 内核注册、八个安装坑；**张量**的 shape/dtype/device、LLM 形状语义、broadcasting 四例、gather 取 logprob；**autograd** 计算图、链式法则手算、`no_grad`/`inference_mode`/`detach` 区别、梯度累加；**`nn.Module`** 参数量手算、`train/eval`、`state_dict`；**数据** padding/`-100`/`collate_fn`/Windows `num_workers`；**训练循环** 20 行骨架、过拟合单 batch、loss 曲线诊断、warmup+cosine、AMP、checkpoint；显存四本账与 OOM 排查；手写 attention 并与 `scaled_dot_product_attention` 对拍；五个断言 + 报错速查；与 Agent 的七个连接点（logprob、采样、读源码）；20 小时计划、10 道练习、速查表、10 条误解 |
 | `pytorch-lab/`（目录） | 工具（配套实验） | 三个免联网、免 GPU 的 notebook：`01_tensor_autograd`、`02_nn_module_train_loop`（字符级 LM，先过拟合单 batch）、`03_attention`（与官方实现对拍）；`env_check.py` 环境自检；`requirements.txt`；安装与排错说明 |
-| `base-llm/`（目录） | Base LLM 教程 | 16 份逐章笔记 + 一张课程地图：从 NLP 概述、文本表示、RNN、Transformer、BERT/GPT/T5，到分类、NER、PEFT/LoRA、RLHF/DPO、量化/DeepSpeed、部署、CI、安全、多模态；每份含概念、机制、落地、勘误与练习 |
+| `base-llm/`（目录） | Base LLM 教程 | 16 份逐章笔记 + 一张课程地图：从 NLP 概述、文本表示、RNN、Transformer、BERT/GPT/T5，到分类、NER、PEFT/LoRA、RLHF/DPO、量化/DeepSpeed、部署、CI、安全、多模态；每份含概念、机制、落地、四视角补遗（数学/工程/代码/历史）、勘误与练习 |
 
 ## Base LLM 补充（16 份，逐章）
 
