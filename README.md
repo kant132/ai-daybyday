@@ -1,8 +1,10 @@
 # ai-daybyday
 
-Happy-LLM 教程第一至八章的学习笔记与数学补充资料。正文以中文写成，公式用 KaTeX，适合在 Obsidian、docsify 或 GitHub 上阅读。
+Happy-LLM 教程第一至八章的学习笔记、数学补充资料，以及一份面向 Agent 工程师的 PyTorch 最小实践。正文以中文写成，公式用 KaTeX，适合在 Obsidian、docsify 或 GitHub 上阅读。
 
 > 工作多年、时间碎片化？先读 [第 1–8 章串行学习路线](happy-llm-notes/第%201–8%20章串行学习路线：给工作多年的本科生.md)，它给出依赖顺序、取舍和八周计划。
+>
+> 主要做 Agent、不想把 PyTorch 学成框架作者？读 [PyTorch 代码学习](<happy-llm-notes/PyTorch 代码学习：从张量到能改训练脚本（Agent 工程师版）.md>)，配合 [pytorch-lab](happy-llm-notes/pytorch-lab/README.md) 的三个 notebook。
 
 ## 笔记入口
 
@@ -20,6 +22,8 @@ Happy-LLM 教程第一至八章的学习笔记与数学补充资料。正文以�
 - [第六章 补充资料：Pretrain、SFT 与 LoRA 的训练工程学](<happy-llm-notes/第六章 补充资料：Pretrain、SFT 与 LoRA 的训练工程学.md>)
 - [第七章 补充资料：评测、RAG 与 Agent 的工程学](<happy-llm-notes/第七章 补充资料：评测、RAG 与 Agent 的工程学.md>)
 - [第八章 补充资料：GRPO、OPD 与 Agentic RL 的训练工程学](<happy-llm-notes/第八章 补充资料：GRPO、OPD 与 Agentic RL 的训练工程学.md>)
+- [PyTorch 代码学习：从张量到能改训练脚本（Agent 工程师版）](<happy-llm-notes/PyTorch 代码学习：从张量到能改训练脚本（Agent 工程师版）.md>)
+- [pytorch-lab：三个能跑的小实验](happy-llm-notes/pytorch-lab/README.md)
 
 ## 内容说明
 
@@ -38,6 +42,8 @@ Happy-LLM 教程第一至八章的学习笔记与数学补充资料。正文以�
 | 第七章 补充资料：评测、RAG 与 Agent | 第七章 | 评测四层、数据集地图、pass@k 无偏估计与手算、Elo/BT、30 题 CI、数据污染六检、榜单七坑、TTFT/TPOT/成本；RAG 流水线、切分块数算术、余弦手算、混合检索 RRF、ANN、重排、nDCG、上下文预算、分层评测、八种失败模式、生产化五件事、Tiny-RAG 十处问题；Agent 四能力/四类型、function calling 状态机、ReAct、Tiny-Agent 逐行（`SYSREM_PROMPT`、`eval` 注入、`tool_calls`、单轮、无异常/超时）、工具设计八原则、安全八风险、trace 指标；三者统一视角、12 条误解、速查表、练习 |
 | 第八章 补充资料：GRPO、OPD 与 Agentic RL | 第八章 | 四小节还原成一条数据流（rollout → 反馈 → token 级 advantage → 概率比更新 → 刷新采样器）；GRPO 的组内均值/std 两种 advantage、二值闭式与退化组概率、$(1-1/G)$ 尺度、长度偏置与 Dr. GRPO；OPD 的 forward/reverse KL 手算、mode-seeking、逐 token $A_t=-\beta d_t$ 推导与 2-token 梯度手算、Teacher 对齐五查；Search-R1 多轮状态机、预算冲突、observation mask 9-token 表、token 连续性、EOS overlap、micro-batch 加权条件；ReTool cold start、interpreter feedback mask、DAPO clip-higher、沙箱边界；4B LoRA/全参显存、KV cache 账、四个模块 token 预算；§2.7 PPO Value Model 精读、§3.8 策略梯度与 GRPO 精读；20 条勘误、15 条误解、速查表、10 道练习 |
 | 第 1–8 章串行学习路线 | 全书（总纲） | 三个原则、全局依赖图、两条阅读顺序、八章“带走三件事 + 必须读 + 可跳过 + 工程动作 + 自测”、八周计划、10 小时冲刺、数学/工程补丁清单、跨章 20 题、七条路线错误 |
+| PyTorch 代码学习 | 工具（跨章） | 先回答“做 Agent 要不要学 PyTorch”（四层能力模型 + 投入产出表）；Windows 三种安装与八个坑；张量 shape/dtype/device、broadcasting、gather 取 logprob；autograd 计算图与链式法则；`nn.Module` 与参数量；Dataset/padding/`-100`/collate；20 行训练循环、过拟合单 batch、loss 诊断、warmup、AMP、checkpoint；显存四本账与 OOM 排查；手写 attention 对拍；五个断言 + 报错速查；与 Agent 的七个连接点；20 小时计划、10 道练习 |
+| pytorch-lab | 工具（配套实验） | 三个免联网、免 GPU 的 notebook（张量与 autograd、字符级 LM 训练循环、手写 attention 对拍）+ 环境自检脚本 + 安装排错说明 |
 
 ## 本地预览
 

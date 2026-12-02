@@ -3,6 +3,8 @@
 这里是 Happy-LLM 教程第一至八章的学习笔记，**独立存放**，不写入 `D:\code\happy-llm` 仓库，也不属于 `sec_audit` 的审计产物。
 
 > 如果你是工作多年的本科生、时间碎片化，先读 [`第 1–8 章串行学习路线`](./第%201–8%20章串行学习路线：给工作多年的本科生.md)，它给出依赖顺序、取舍和八周计划；本目录的其余文件是按章展开的细节。
+>
+> 如果你做 Agent、不想把 PyTorch 学成框架作者，读 [`PyTorch 代码学习`](./PyTorch%20代码学习：从张量到能改训练脚本（Agent%20工程师版）.md)，配合 [`pytorch-lab/`](./pytorch-lab/README.md) 的三个 notebook，15 小时到“能读能改”。
 
 ## 文件
 
@@ -21,6 +23,8 @@
 | `第七章 补充资料：评测、RAG 与 Agent 的工程学.md` | 第七章 | 把“用模型”拆成评测、RAG、Agent 三件事。**评测**的四层（能力/任务/系统/业务）、数据集地图（MMLU/GSM8K/MATH/GPQA/C-Eval 等）、pass@k 无偏估计与手算、Elo/Bradley-Terry、30 题置信区间与 Wilson 区间、数据污染的六种检测、榜单七坑、TTFT/TPOT/成本；**RAG** 的流水线与四条路线对比、切分块数与重叠算术（$L=10k,c=600,o=150$ → 22 块）、余弦手算、混合检索 RRF、ANN、cross-encoder 重排、nDCG 手算、上下文预算、分层评测（Recall@k/faithfulness）、八种失败模式、生产化五件事、Tiny-RAG 代码十处问题；**Agent** 的四能力与四类型、function calling 状态机、ReAct、Tiny-Agent 逐行（`SYSREM_PROMPT` 拼写、`eval` 注入、`tool_calls` 未保存、只处理一轮、无异常/超时）、工具设计八原则、安全边界八风险、trace 与评测指标；三者统一视角、12 条误解、速查表、练习 |
 | `第八章 补充资料：GRPO、OPD 与 Agentic RL 的训练工程学.md` | 第八章 | 把四个小节还原成一条数据流：rollout → 反馈 → token 级 advantage → 带概率比的策略梯度 → 刷新采样器。**GRPO** 的组内均值/std 两种 advantage、二值奖励闭式与退化组概率表、组基线 $(1-1/G)$ 尺度、长度偏置与 Dr. GRPO；**OPD** 的 forward/reverse KL 手算（0.3961 vs 0.3653）、mode-seeking 的来源、逐 token advantage 推导与 2-token 梯度手算、Teacher 对齐五项检查；**Search-R1** 的多轮状态机、预算不等式的冲突（$6\times1024+4\times1024>8192$）、observation mask 的 9-token 表、token 连续性三条不变量、EOS 的 overlap 处理、micro-batch 按 $n_k/N$ 加权的成立条件；**ReTool** 的 cold start 概率、interpreter feedback mask、DAPO clip-higher（$[0.8,1.28]$）哪侧生效、沙箱安全边界；4B 的 LoRA/全参显存账、KV cache 128 KiB/token、四个模块的 token 预算；§2.7 逐句精读 PPO 的 Value Model（GAE 手算、$\lambda$ 与偏差/方差、4B 成本）、§3.8 逐句精读策略梯度公式与 GRPO；20 条勘误、15 条误解、速查表、10 道带答案练习 |
 | `第 1–8 章串行学习路线：给工作多年的本科生.md` | 全书（总纲） | 三个原则（先直觉后公式、先能跑后较真、先判断后实现）、全局依赖图、两条阅读顺序（造模型 / 用模型）、八章“带走三件事 + 必须读 + 可跳过 + 工程动作 + 自测”、八周计划、10 小时面试冲刺、数学补丁清单、工程补丁清单、跨章 20 题、七条路线错误 |
+| `PyTorch 代码学习：从张量到能改训练脚本（Agent 工程师版）.md` | 工具（跨章） | 先正面回答“做 Agent 要不要学 PyTorch”：四层能力模型（应用编排 / 模型接入 / 训练 / 系统）与投入产出表；Windows 上 uv/conda/venv 三种安装、Jupyter 内核注册、八个安装坑；**张量**的 shape/dtype/device、LLM 形状语义、broadcasting 四例、gather 取 logprob；**autograd** 计算图、链式法则手算、`no_grad`/`inference_mode`/`detach` 区别、梯度累加；**`nn.Module`** 参数量手算、`train/eval`、`state_dict`；**数据** padding/`-100`/`collate_fn`/Windows `num_workers`；**训练循环** 20 行骨架、过拟合单 batch、loss 曲线诊断、warmup+cosine、AMP、checkpoint；显存四本账与 OOM 排查；手写 attention 并与 `scaled_dot_product_attention` 对拍；五个断言 + 报错速查；与 Agent 的七个连接点（logprob、采样、读源码）；20 小时计划、10 道练习、速查表、10 条误解 |
+| `pytorch-lab/`（目录） | 工具（配套实验） | 三个免联网、免 GPU 的 notebook：`01_tensor_autograd`、`02_nn_module_train_loop`（字符级 LM，先过拟合单 batch）、`03_attention`（与官方实现对拍）；`env_check.py` 环境自检；`requirements.txt`；安装与排错说明 |
 
 ## 阅读顺序
 
@@ -118,6 +122,9 @@ Copy-Item "$src\第五章 补充资料：从零搭建 LLaMA2 与预训练 215M.m
 Copy-Item "$src\第六章 补充资料：Pretrain、SFT 与 LoRA 的训练工程学.md" "$dst\chapter6\" -Force
 Copy-Item "$src\第七章 补充资料：评测、RAG 与 Agent 的工程学.md" "$dst\chapter7\" -Force
 Copy-Item "$src\第八章 补充资料：GRPO、OPD 与 Agentic RL 的训练工程学.md" "$dst\chapter8\" -Force
+Copy-Item "$src\PyTorch 代码学习：从张量到能改训练脚本（Agent 工程师版）.md" "$dst\" -Force
+New-Item -ItemType Directory -Force "$dst\pytorch-lab" | Out-Null
+Copy-Item "$src\pytorch-lab\*" "$dst\pytorch-lab\" -Recurse -Force
 ```
 
 并在 `docs/_sidebar.md` 里加：
@@ -150,6 +157,6 @@ Copy-Item "$src\第八章 补充资料：GRPO、OPD 与 Agentic RL 的训练工�
 
 ## 说明
 
-- 这十三份是**学习补充**，不是 Happy-LLM 官方正文；引用时请注明来源与日期。
+- 这十四份是**学习补充**，不是 Happy-LLM 官方正文；引用时请注明来源与日期。
 - 推导以标准 NLP/Transformer 教材与论文为准；若与原仓库后续版本冲突，以原仓库正文和代码为准。
 - 目录改名或拆分时，记得同步更新本 README、`_sidebar.md` 和慢讲版 §11 的互链。

@@ -1,0 +1,7 @@
+# 学习用最小依赖。三个 notebook 都不需要联网下载模型。
+# 有 NVIDIA 显卡时，把 torch 换成官方 CUDA wheel：
+#   pip install torch --index-url https://download.pytorch.org/whl/cu124
+torch>=2.2
+jupyterlab>=4.0
+ipykernel>=6.29
+numpy<3
